@@ -1,6 +1,6 @@
 # Parameter limits
 
-Refreshed 2026-11-11/12 on branch `variants/presets` (variants plan step 6, part 1b)
+Refreshed 2026-11-11/12 (variants plan step 6, part 1b)
 with `python3 tools/param_limits.py`, in 4 parallel `--only` shards. The raw results
 are in `param-limits.json`, which `openlute.presets.validate` reads: a value outside
 `lowest OK … highest OK` below is rejected before any build.
@@ -22,19 +22,19 @@ tested one at a time: combinations can still fail (the presets' own tests build 
 
 ## How this run was made
 
-- First attempt (base 5abf10b): almost every parameter failed at its first step with
+- First attempt: almost every parameter failed at its first step with
   "invalid SoundboardBottom". A large `body_length` jump had let the Sketcher put the
   bridge profile's tail arc on the circle's far crossing, and the break survived the
-  restore. Fixed in 3ad8611 (the bridge sketches are anchored at `bridge_x`,
-  `tests/test_body_length.py::test_large_jump_round_trip`) and 675a197 (the tool
-  rebuilds after an unclean restore).
+  restore. Fixed by anchoring the bridge sketches at `bridge_x`
+  (`tests/test_body_length.py::test_large_jump_round_trip`), and by making the tool
+  rebuild after an unclean restore.
 - Second run: clean, but the ladders were too coarse: `*_y_ratio` references of 0
   never moved under a factor ladder, `bottom_brace4_y_ratio`'s bounds came out
   reversed, and ×0.9 as the first step left no tested room just below the reference.
-  Fixed in 691739c (the ladders above). Its 12 angle, X/Y offset and `strap_z` rows
+  Fixed with the ladders above. Its 12 angle, X/Y offset and `strap_z` rows
   are kept, since those ladders didn't change.
-- Third run (base 691739c, 213 min): the other 37 parameters.
-- `body_length` and `body_width` rerun 2026-11-13 (base 2d992eb) after three
+- Third run (213 min): the other 37 parameters.
+- `body_length` and `body_width` rerun 2026-11-13 after three
   fixes: `bowl_tip_run` scales with the body (a fixed run flipped the bowl tip arc
   near ×0.93 and `set_params` left BowlCurve unsolved, which showed as a neck
   collision only when editing in place); `set_params` rejects a recompute that

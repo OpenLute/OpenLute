@@ -1,6 +1,6 @@
-# Task: neck, pegbox and bridge widths follow the strings (variants plan step 5, part 2)
+# Design notes: neck, pegbox and bridge widths follow the strings (variants plan step 5, part 2)
 
-Done on `variants/step5-strings` after part 1 (`strings-1-length.md`).
+Done after part 1 (`strings-1-length.md`).
 
 ## Why
 `neck_width_heel`, `neck_width_end`, `pegbox_width` and `bridge_length` are fixed mm

@@ -5,8 +5,8 @@ each buildable as printable parts, plus user overrides on top. FreeCAD-only for
 now; a web GUI comes later, so keep every decision usable without FreeCAD (see
 "Web-ready rules").
 
-Inspiration: Lauri Niskanen's Lute Designer (GPLv3); what we take from it is logged
-in `lutedesigner-provenance.md`.
+Inspiration: Lauri Niskanen's Lute Designer (GPLv3); what this model takes from it is
+logged in `lutedesigner-provenance.md`.
 
 ## Decisions (agreed 2026-11-07)
 
@@ -53,8 +53,6 @@ in `lutedesigner-provenance.md`.
 
 ## Steps
 
-Each step stops for review.
-
 1. **Robustness baseline** (done 2026-11-07: `param-limits.md`). Write a combination test: a few fixed
    multi-parameter sets within the tested ranges. Write a boundary-search script
    (in `tools/`, not the unit suite) that widens each parameter until a check
@@ -68,7 +66,7 @@ Each step stops for review.
    - (b) a B-spline whose poles come from a few design dimensions (length, width,
      position of the widest point, shoulder fullness).
 
-   Report the maximum deviation of each. *Stop:* you pick one. Constraint: the
+   Report the maximum deviation of each. Constraint: the
    bowl revolve must stay robust. Arcs give toroidal faces, which should be
    faster and more stable than the current B-spline faces.
 
@@ -118,10 +116,9 @@ Each step stops for review.
    - Nut and bridge widths come from `courses` and the spacing parameters.
    - Neck widths come from nut and bridge widths plus margins.
    - `courses` becomes a whole-instrument rebuild parameter.
-6. **Preset layer and CLI.** Started 2026-11-11 on `variants/presets`, in three parts:
+6. **Preset layer and CLI.** Started 2026-11-11, in three parts:
    part 1 (`resolve`, `validate`, R7), part 2 (CLI, STL
-   export), then part 3: the other presets, with their numbers checked on real builds
-   before the task is written. Part 3 done 2026-11-13 (`presets/*.json`,
+   export), then part 3: the other presets, with their numbers checked on real builds. Part 3 done 2026-11-13 (`presets/*.json`,
    `tests/test_presets_build.py`). The small presets' ×0.922 body first needed
    `bowl_tip_run` to scale with `body_length` (the tip arc flipped near ×0.93) and
    the tail-brace allowance raised to 2.5 mm³ (`docs/param-limits.md`). R7-slim's

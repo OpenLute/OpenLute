@@ -1,8 +1,8 @@
-# Task: Fingerboard and Nut builders and tests
+# Design notes: Fingerboard and Nut builders and tests
 
 **Status: done (2026-10-31).** Results are in `docs/fretboard-nut-spec.md`. Kept as the reference spec.
 
-Read first: `docs/fretboard-nut-spec.md` (geometry; values are measured, don't
+See also: `docs/fretboard-nut-spec.md` (geometry; values are measured, don't
 re-measure), `openlute/neck.py` and `openlute/pegbox.py` (patterns to copy),
 `openlute/sketch.py`, `openlute/params.py`, `openlute/document.py`, `tests/test_neck.py`,
 `tests/test_pegbox.py`.
@@ -93,7 +93,7 @@ single valid solid after each feature.
    - **SlotProfileOdd**, **SlotsOdd**, **PatternOdd**: the same at
      y = nut_treble_y − (nut_course_pitch − nut_pair_gap), `Occurrences = courses − 1`.
    - If LinearPattern can't be bound or doesn't recompute after a `set_params` change,
-     stop and report what you tried; don't fall back to one feature per slot.
+     the builder must not fall back to one feature per slot.
 
 ## 3. Tests: `tests/test_fretboard.py`, `tests/test_nut.py` (unittest; follow the others)
 
@@ -132,14 +132,4 @@ Nut:
     (raising their ValueError); call it from `set_params` after recompute. Test it.
 - `build({"courses": 6})`: 11 slots.
 
-Close documents you create in tests (`App.closeDocument(doc.Name)`).
-
 Run: `python3 -m unittest discover -s tests` (all tests must pass).
-
-## Constraints
-- Only touch: `openlute/fretboard.py`, `openlute/nut.py`, `openlute/params.py`,
-  `openlute/document.py`, `openlute/sketch.py`, `tests/test_fretboard.py`,
-  `tests/test_nut.py`. Don't change other parts' geometry or tests.
-- If a tolerance fails and you can't find a bug, stop and report the zone, the measured
-  values and the worst points; don't loosen tolerances.
-- Short docstrings, match the existing style. Commit when tests pass.

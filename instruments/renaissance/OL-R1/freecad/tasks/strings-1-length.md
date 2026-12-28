@@ -1,4 +1,4 @@
-# Task: string length and frets to body set the neck and bridge (variants plan step 5, part 1)
+# Design notes: string length and frets to body set the neck and bridge (variants plan step 5, part 1)
 
 ## Why
 `neck_length` and `bridge_x` are independent mm params, so the string length is only

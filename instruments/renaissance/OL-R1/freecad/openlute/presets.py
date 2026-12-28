@@ -12,7 +12,7 @@ from pathlib import Path
 from openlute.params import (ROWS, reference_values, peg_holes, nut_strings,
                              bridge_holes, rose_span)
 
-# The repo's presets/ folder, next to openlute/.
+# The presets/ folder, next to openlute/.
 PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
 
 # The tested parameter ranges from tools/param_limits.py, in docs/.

@@ -1,8 +1,8 @@
 """Positions as fractions of the body (variants plan step 4, parts 1 and 2).
 
 Brace positions and lengths were fixed mm values, so a body size change left
-them behind and they hit the bowl (body width ×0.9, body length ×0.95). The user
-chose (2026-11-08) to store them as `<name>_ratio` params with the mm aliases
+them behind and they hit the bowl (body width ×0.9, body length ×0.95). Since
+2026-11-08 they are stored as `<name>_ratio` params with the mm aliases
 derived, so the whole instrument follows a body size change. The OL-R1 values
 must not change.
 

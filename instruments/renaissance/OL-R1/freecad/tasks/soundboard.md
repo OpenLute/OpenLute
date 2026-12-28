@@ -1,8 +1,8 @@
-# Task: Soundboard halves (plate outline + bridge) and tests
+# Design notes: Soundboard halves (plate outline + bridge) and tests
 
 **Status: done** (2026-11-01). This file is the full spec.
 
-Read first: `docs/soundboard-spec.md` (geometry; values are measured, don't re-measure),
+See also: `docs/soundboard-spec.md` (geometry; values are measured, don't re-measure),
 `openlute/neck.py` (B-spline sketch with exposed poles bound to expressions: copy that
 approach), `openlute/sketch.py`, `openlute/params.py` (`course_y`, `nut_strings`),
 `openlute/document.py` (`check_params`, `set_params`), and the existing tests.
@@ -11,8 +11,7 @@ Already in place (from the nut work): `course_y(treble_y, pitch, gap, courses)` 
 `params.py`, and `check_params(doc)` in `document.py`, which `set_params` calls after
 recompute and which rolls the sheet back if it raises.
 
-Existing tests the bridge check will break (allow these edits in the step whose builder
-calls `bridge_holes`; `build()` itself doesn't call `check_params`):
+Existing tests the bridge check affects (`build()` itself doesn't call `check_params`):
 - `tests/test_pegbox.py` `test_courses_8_with_length_210`: 8 courses at the bridge pitch
   span 7 × 14.1667 = 99.2 on a 100 mm bridge, so `bridge_holes` refuses it. Add a
   narrower `bridge_course_pitch` to that build (≤ about 13.0), as it already does for
@@ -164,18 +163,7 @@ References: `.../7-course/printable/OL_R1_SndBrd-Bot.stl` and `OL_R1_SndBrd-Top.
   `soundboard_split_x`, `bridge_x`, `bridge_course_pitch`, `bridge_pair_gap`; also
   `bridge_y` and `bridge_string_offset` set to 0 (centred). Valid
   single solids, bbox as predicted, hole centres match `bridge_holes`, joints hold. If a
-  case raises ValueError by the rule above, assert that it raises, and say which case
-  in the commit message.
+  case raises ValueError by the rule above, assert that it raises.
 - `build({"courses": 6})`: 11 bridge holes.
 
-Close documents you create in tests (`App.closeDocument(doc.Name)`).
-
 Run: `python3 -m unittest discover -s tests` (all tests must pass).
-
-## Constraints
-- Only touch: `openlute/soundboard.py`, `openlute/params.py`, `openlute/document.py`,
-  `openlute/sketch.py`, `tests/test_soundboard.py`, plus the existing-test guards listed
-  at the top. Don't change other geometry.
-- If a tolerance fails and you can't find a bug, stop and report the zone, the measured
-  values and the worst points; don't loosen tolerances.
-- Short docstrings, match the existing style. Commit when tests pass.

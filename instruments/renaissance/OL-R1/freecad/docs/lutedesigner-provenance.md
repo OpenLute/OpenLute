@@ -3,14 +3,14 @@
 Lute Designer by Lauri Niskanen: https://www.niskanenlutes.com/lutedesigner/,
 source at https://github.com/Laukku/lutedesigner, GPLv3.
 
-This repo derives from OpenLute and is licensed CERN-OHL-S-2.0 (the repository's `LICENSE`, and `NOTICE.md`).
-The two are separate strongly reciprocal licences. So far we use ideas and
-published historical dimensions, not code. Every use is logged below, so that if
-the repo becomes public we know exactly what to credit, re-license or rewrite.
+The FreeCAD model in this folder derives from OpenLute and is licensed
+CERN-OHL-S-2.0 (the repository's `LICENSE`, and `NOTICE.md`). Lute Designer is
+GPLv3, a separate strongly reciprocal licence. This model uses ideas and published
+historical dimensions from Lute Designer, not code. Every use is logged below.
 
 Kinds: **idea** (a method or a parameter set, described in our own words and
 code), **data** (numbers taken from its presets), **code** (copied or translated
-source). Code must not be added without a note here and a decision on licensing.
+source). No Lute Designer code is included.
 
 | date | what | kind | where it's used |
 |---|---|---|---|

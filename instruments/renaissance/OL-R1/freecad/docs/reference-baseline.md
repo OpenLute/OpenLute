@@ -81,8 +81,8 @@ uses `optimalBoundingBox`. With tight boxes:
 
 So this export matches the pinned revision (upstream `main` is still `afac5c4`), and its
 STEPs can serve as the BREP reference for the bowl slice, alongside the STLs. The export
-came from the "Lute - V5 (working version)" Fusion design, which the user says matches
-the upstream `.f3d` and STLs.
+came from the "Lute - V5 (working version)" Fusion design, which matches
+the upstream `.f3d` and STLs, as the checks above show.
 
 ## Not yet established
 

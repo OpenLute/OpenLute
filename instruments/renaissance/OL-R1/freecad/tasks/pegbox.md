@@ -1,9 +1,9 @@
-# Task: Pegbox builder (`openlute/pegbox.py`) and tests
+# Design notes: Pegbox builder (`openlute/pegbox.py`) and tests
 
 **Status: done (2026-10-31)**, plus a Cavity pocket (1b below) added after the reference check. Results are in
 `docs/neck-pegbox-spec.md`, "Acceptance".
 
-Read first: `openlute/neck.py` (the pattern to copy), `openlute/sketch.py`,
+See also: `openlute/neck.py` (the pattern to copy), `openlute/sketch.py`,
 `openlute/params.py`, `openlute/document.py`, `tests/test_neck.py`,
 `docs/neck-pegbox-spec.md` ("Pegbox" section; this file supersedes it where they differ).
 
@@ -96,7 +96,7 @@ edge(z) = half_bottom − slope × (z − bottom). For expressions of hole i use
 Features, in this order:
 1. **Envelope** (Pad). YZ sketch at offset back: symmetric trapezoid, bottom edge z=bottom
    half-width half_bottom, top edge z=top half-width half_top (reuse the neck's
-   `_trapezoid` idea; you may move it into `sketch.py`). Pad Length = `Params.pegbox_depth`.
+   `_trapezoid` idea). Pad Length = `Params.pegbox_depth`.
 1b. **Cavity** (Pocket, added after the reference check): YZ sketch at offset plate,
    rectangle z block → cap, |y| ≤ half_bottom + 15, Length plate − back. Clears the
    envelope behind the plate so the walls exist only where the fins put them back.
@@ -160,13 +160,4 @@ Reference STL: `reference/OpenLute/instruments/renaissance/OL-R1/7-course/printa
   ValueError; `build({"courses": 8, "pegbox_length": 210})` gives 15 holes and a valid solid;
   `set_params(doc, {"courses": 6})` raises ValueError.
 
-Close documents you create in tests (`App.closeDocument(doc.Name)`) to keep memory down.
-
 Run: `python3 -m unittest discover -s tests` (all tests, including the neck's, must pass).
-
-## Constraints
-- Only touch: `openlute/pegbox.py`, `openlute/params.py`, `openlute/document.py`,
-  `openlute/sketch.py`, `tests/test_pegbox.py`. Don't change the neck's geometry or tests.
-- If a tolerance fails and you can't find a bug in your code, stop and report the zone,
-  the measured values and where the worst points are; don't loosen tolerances.
-- Short docstrings, match the existing style. Commit when tests pass.

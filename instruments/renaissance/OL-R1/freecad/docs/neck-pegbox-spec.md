@@ -1,7 +1,7 @@
 # Slice 1 spec: Neck + Pegbox
 
-Status: **reviewed 2026-10-31**: parameters and questions Q1–Q6 answered. Ready for
-step B (Neck builder) once the remaining "~" items are accepted as approximations.
+Status: **reviewed 2026-10-31**: parameters and questions Q1–Q6 answered; the "~"
+items are accepted as approximations.
 
 Reference: pinned STLs `OL_R1_Neck.stl` and `OL_R1_Pegbox.stl` (upstream `afac5c4`;
 unchanged since `dcc22ef`), measured 2026-10-31 by planar sections in FreeCAD 1.1.4.
