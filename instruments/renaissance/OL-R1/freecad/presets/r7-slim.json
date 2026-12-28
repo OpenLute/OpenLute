@@ -1,0 +1,8 @@
+{
+  "name": "R7-slim",
+  "description": "7 courses at OL-R1's 596.32 mm string length on a slimmer body: 267 mm wide, and shallower with it (the bowl depth is half the width). The same length as R7; R7-travel is the shorter one.",
+  "overrides": {
+    "courses": 7,
+    "body_width": 267.0
+  }
+}

@@ -1,0 +1,8 @@
+# Local sparse clone of upstream OpenLute; pinned revision recorded in docs/reference-baseline.md
+/reference/
+__pycache__/
+*.FCBak
+# Local build outputs for manual checks
+/check-files/
+# Local Fusion STEP exports (large binaries; see docs/reference-baseline.md)
+/lute-step/

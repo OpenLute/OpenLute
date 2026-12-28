@@ -1,0 +1,10 @@
+{
+  "name": "R6-travel",
+  "description": "Travel size: 6 courses at 550 mm string length; the body is scaled to x0.922 (550 / 596.32) in length and width.",
+  "overrides": {
+    "courses": 6,
+    "string_length": 550.0,
+    "body_length": 399.47,
+    "body_width": 268.95
+  }
+}

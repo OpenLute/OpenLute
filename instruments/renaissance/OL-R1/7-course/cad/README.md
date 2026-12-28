@@ -6,6 +6,8 @@ The primary source file is:
 
 * `OL-R1-7-course.f3d`
 
+A scripted, parametric FreeCAD reconstruction of OL-R1 and its configurations lives in [`../../freecad/`](../../freecad/). The Fusion 360 file remains the original source.
+
 ## Current CAD Structure
 
 The current design was developed as a single Fusion 360 timeline rather than as a fully component-based assembly.

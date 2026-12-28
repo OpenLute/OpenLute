@@ -41,6 +41,8 @@ As the project develops, files may include:
 
 See the individual directories for the current files and documentation.
 
+A scripted, parametric FreeCAD reconstruction of OL-R1 and its configurations lives in [`../freecad/`](../freecad/). The Fusion 360 file remains the original source.
+
 ## Building OL-R1
 
 A complete build will require more than the printed components.
