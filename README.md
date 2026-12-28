@@ -6,6 +6,12 @@ OpenLute is an open-source hardware project focused on making playable, accessib
 
 The goal is to make it easier for builders, musicians, makers, and designers to **build, study, modify, improve, and share** lute designs.
 
+## Official Website
+
+The official OpenLute website is [https://openlute.com/](https://openlute.com/).
+
+The website provides a browser-based configurator and 3D print-bed previewer, together with the OL-R1 build documentation. **OL-R1 7-course remains the official design.**
+
 ## The Project
 
 OpenLute is intended to be more than a single instrument. It is a framework for developing and sharing open lute designs across different historical styles, course counts, and approaches to construction.
