@@ -1,0 +1,7 @@
+{
+  "name": "R8",
+  "description": "OL-R1 body with 8 courses; the neck, nut, bridge and pegbox widen and lengthen to fit.",
+  "overrides": {
+    "courses": 8
+  }
+}

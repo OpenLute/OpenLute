@@ -1,0 +1,91 @@
+"""Tests for the pegbox parameter rows and helpers (no geometry)."""
+import unittest
+
+from openlute import document  # imports FreeCAD via openlute.fc
+from openlute.params import param_names, peg_holes, pegbox_expected, reference_values, strings_for
+
+import FreeCAD as App
+
+
+class TestPegHoles(unittest.TestCase):
+    def test_reference_holes(self):
+        holes = peg_holes(reference_values())
+        self.assertEqual(len(holes), 13)
+        y0, z0 = holes[0]
+        self.assertAlmostEqual(z0, 36.18, delta=1e-9)
+        self.assertAlmostEqual(y0, -17.00, delta=0.01)
+        y12, z12 = holes[12]
+        self.assertAlmostEqual(z12, 176.04, delta=1e-6)
+        for i, (y, _) in enumerate(holes):
+            self.assertEqual(y < 0, i % 2 == 0, "hole %d is on the wrong side" % i)
+
+    def test_six_courses(self):
+        p = reference_values()
+        p["courses"] = 6
+        self.assertEqual(len(peg_holes(p)), 11)
+
+    def test_pegbox_length_follows_courses(self):
+        # since step 5 part 3 the pegbox is exactly as long as the pegs need
+        for courses, length in ((6, 161.69), (7, 185.0), (8, 208.31)):
+            with self.subTest(courses=courses):
+                p = reference_values(overrides={"courses": courses})
+                self.assertAlmostEqual(p["pegbox_length"], length, delta=0.005)
+                holes = peg_holes(p)
+                self.assertEqual(len(holes), 2 * courses - 1)
+                self.assertAlmostEqual(p["pegbox_top_z"] - holes[-1][1],
+                                       p["peg_hole_top_margin"], delta=1e-9)
+        self.assertEqual(reference_values()["pegbox_length"], 185.0)
+
+
+class TestPegboxExpected(unittest.TestCase):
+    def test_reference(self):
+        e = pegbox_expected(reference_values())
+        self.assertAlmostEqual(e["back_x"], 630.81, delta=0.01)
+        self.assertAlmostEqual(e["front_x"], 650.81, delta=0.01)
+        self.assertAlmostEqual(e["bottom_z"], 6.0, delta=1e-6)
+        self.assertAlmostEqual(e["top_z"], 191.0, delta=1e-6)
+        self.assertAlmostEqual(e["half_bottom"], 28.36, delta=0.01)
+        self.assertAlmostEqual(e["half_top"], 20.0, delta=0.01)
+
+
+class TestReferenceValues(unittest.TestCase):
+    def test_overrides_reach_derived_rows(self):
+        # build() hands these values to the builders; derived rows must see overrides.
+        # neck_length is derived since step 5: reach 250 through the strings
+        ref = reference_values()
+        p = reference_values(overrides=dict(strings_for(ref, 250, ref["bridge_x"]),
+                                            peg_hole_pitch=12.0))
+        self.assertAlmostEqual(p["pegbox_top_z"], 6 + 30.18 + 12 * 12.0 + 14.96, places=9)
+        self.assertAlmostEqual(p["pegbox_back_x"], 412.2 + 250 - 20, places=9)
+
+
+class TestParamNames(unittest.TestCase):
+    def test_courses_is_not_a_param(self):
+        self.assertNotIn("courses", param_names())
+        self.assertNotIn("pegbox_length", param_names())
+
+
+class TestDocumentParams(unittest.TestCase):
+    def test_pegbox_top_z_in_sheet(self):
+        doc = document.build()
+        try:
+            sheet = doc.getObject("Params")
+            value = float(sheet.get(sheet.getCellFromAlias("pegbox_top_z")))
+            self.assertAlmostEqual(value, 191.0, delta=1e-6)
+            with self.assertRaises(ValueError) as cm:
+                document.set_params(doc, {"courses": 6})
+            self.assertIn("build(", str(cm.exception))
+        finally:
+            App.closeDocument(doc.Name)
+
+    def test_build_override_courses(self):
+        doc = document.build({"courses": 6})
+        try:
+            sheet = doc.getObject("Params")
+            self.assertEqual(int(float(sheet.get(sheet.getCellFromAlias("courses")))), 6)
+        finally:
+            App.closeDocument(doc.Name)
+
+
+if __name__ == "__main__":
+    unittest.main()

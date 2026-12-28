@@ -1,0 +1,10 @@
+{
+  "name": "R7-travel",
+  "description": "Travel size: the R6-travel body and 550 mm string length with 7 courses.",
+  "overrides": {
+    "courses": 7,
+    "string_length": 550.0,
+    "body_length": 399.47,
+    "body_width": 268.95
+  }
+}
