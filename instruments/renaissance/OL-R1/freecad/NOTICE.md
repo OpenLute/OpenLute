@@ -21,9 +21,10 @@ parametric FreeCAD 1.1 geometry (`openlute/`, driven by the `Params` spreadsheet
 instead of the upstream CAD files, and checked against the upstream STLs within
 stated tolerances (`docs/*-spec.md`). Added since: parameter limits, size and
 string-length controls, course counts 6 to 8, named presets (R7, R8, R6-travel,
-R7-travel, R7-slim; `presets/`), a build command exporting STLs, and a printer bed
-check. Products built from the presets other than R7 are OL-R1-shaped variants,
-not upstream OpenLute instruments.
+R7-travel, R7-slim; `presets/`), a build command exporting STLs, a printer bed
+check, and a split layout of the travel presets for 220 × 220 mm beds. Products
+built from the presets other than R7 are OL-R1-shaped variants, not upstream
+OpenLute instruments.
 
 ## Source location
 

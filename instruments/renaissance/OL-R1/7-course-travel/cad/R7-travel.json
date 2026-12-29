@@ -1,0 +1,10 @@
+{
+  "preset": "R7-travel",
+  "layout": "full",
+  "overrides": {
+    "courses": 7,
+    "string_length": 550.0,
+    "body_length": 399.47,
+    "body_width": 268.95
+  }
+}

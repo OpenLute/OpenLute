@@ -20,6 +20,13 @@ Rose (top body only, after Trim):
   at x = rose_x and scaled to rose_diameter.
 - Rose: symmetric pocket through the plate.
 
+Split layout seam (tasks/print-2-split.md, `split_layout` 1): each half becomes
+Main (the half's builder, then Seam) and Strip (plate only, then Seam):
+- Main's Seam pocket removes y > seam + lap_width, and the playing layer
+  (z lap_z → −thickness) from the seam to there, leaving the tongue.
+- Strip's Seam pocket keeps y ≥ seam + lap_width + clearance at full thickness and
+  the playing layer from seam + clearance, below lap_z − clearance.
+
 Every sketch dimension is an expression on `Params`, and every sketch is fully
 constrained.
 """
@@ -286,11 +293,86 @@ def _bass_end_round(sk, v):
          "Params.bridge_bass_y - 1")
 
 
-def build_soundboard_bottom(doc, v):
+def _polygon(sk, pts):
+    """Closed polygon (sketch u, v) from [((u, v), (u_expr, v_expr))]: each vertex
+    placed by a signed DistanceX and DistanceY from the origin, so fully constrained."""
+    C = Sketcher.Constraint
+    n = len(pts)
+    lines = [sk.addGeometry(Part.LineSegment(V(*pts[i][0], 0), V(*pts[(i + 1) % n][0], 0)))
+             for i in range(n)]
+    for i in range(n):
+        sk.addConstraint(C("Coincident", lines[i], 2, lines[(i + 1) % n], 1))
+    for i, ((u, w), (u_expr, w_expr)) in enumerate(pts):
+        _dim(sk, C("DistanceX", *ORIGIN, lines[i], 1, u), "%s_u%d" % (sk.Name, i), u_expr)
+        _dim(sk, C("DistanceY", *ORIGIN, lines[i], 1, w), "%s_v%d" % (sk.Name, i), w_expr)
+
+
+def _seam_points(v, strip):
+    """The Seam pocket's waste (YZ sketch, u = Y, v = Z) for Main or Strip, 1 beyond
+    both faces and 10 beyond the outline."""
+    seam, lap, z, c = (v["soundboard_seam_y"], v["soundboard_lap_width"],
+                       v["soundboard_lap_z"], v["soundboard_lap_clearance"])
+    half, t = v["soundboard_half"] + 10, v["soundboard_thickness"]
+    P = "Params."
+    top, top_e = 1.0, "1"
+    bot, bot_e = -t - 1, "-%ssoundboard_thickness - 1" % P
+    edge_e = "%ssoundboard_half + 10" % P
+    seam_e, lap_e = P + "soundboard_seam_y", "%ssoundboard_seam_y + %ssoundboard_lap_width" % (P, P)
+    if not strip:
+        z_e = P + "soundboard_lap_z"
+        return [((seam, z), (seam_e, z_e)), ((seam + lap, z), (lap_e, z_e)),
+                ((seam + lap, top), (lap_e, top_e)), ((half, top), (edge_e, top_e)),
+                ((half, bot), (edge_e, bot_e)), ((seam, bot), (seam_e, bot_e))]
+    c_e = P + "soundboard_lap_clearance"
+    z_e = "%ssoundboard_lap_z - %s" % (P, c_e)
+    seam_c, lap_c = seam_e + " + " + c_e, lap_e + " + " + c_e
+    return [((-half, bot), ("-(%s)" % edge_e, bot_e)), ((seam + c, bot), (seam_c, bot_e)),
+            ((seam + c, z - c), (seam_c, z_e)), ((seam + lap + c, z - c), (lap_c, z_e)),
+            ((seam + lap + c, top), (lap_c, top_e)), ((-half, top), ("-(%s)" % edge_e, top_e))]
+
+
+def _seam(body, v, strip):
+    """Add the Seam pocket (through all along X) to a split layout piece."""
+    sk = _sketch(body, "SeamShape", "YZ_Plane")
+    _polygon(sk, _seam_points(v, strip))
+    pocket = body.newObject("PartDesign::Pocket", "Seam")
+    pocket.Profile = sk
+    pocket.Type = "ThroughAll"
+    pocket.SideType = "Symmetric"
+    sk.Visibility = False
+    return body
+
+
+def build_soundboard_bottom_main(doc, v):
+    """Split layout: the tail half's Main piece, with the bridge and the tongue."""
+    return _seam(build_soundboard_bottom(doc, v, "SoundboardBottomMain"), v, False)
+
+
+def build_soundboard_bottom_strip(doc, v):
+    """Split layout: the tail half's treble Strip."""
+    body = _plate_body(doc, v, "SoundboardBottomStrip", v["soundboard_split_x"],
+                       v["soundboard_end_x"] + 10,
+                       "Params.soundboard_split_x", "Params.soundboard_end_x + 10")
+    return _seam(body, v, True)
+
+
+def build_soundboard_top_main(doc, v):
+    """Split layout: the neck half's Main piece, with the rose and the tongue."""
+    return _seam(build_soundboard_top(doc, v, "SoundboardTopMain"), v, False)
+
+
+def build_soundboard_top_strip(doc, v):
+    """Split layout: the neck half's treble Strip."""
+    body = _plate_body(doc, v, "SoundboardTopStrip", -10.0, v["soundboard_split_x"],
+                       "-10", "Params.soundboard_split_x")
+    return _seam(body, v, True)
+
+
+def build_soundboard_bottom(doc, v, name="SoundboardBottom"):
     """Add the tail half (x 0 → soundboard_split_x) with the bridge, as body
-    "SoundboardBottom"."""
+    `name` (default "SoundboardBottom")."""
     holes = bridge_holes(v)  # raises before any geometry if the layout doesn't fit
-    body = _plate_body(doc, v, "SoundboardBottom", v["soundboard_split_x"],
+    body = _plate_body(doc, v, name, v["soundboard_split_x"],
                        v["soundboard_end_x"] + 10,
                        "Params.soundboard_split_x", "Params.soundboard_end_x + 10")
 
@@ -354,11 +436,11 @@ def _rose(sk, v):
             sk.addConstraint(C("Block", sk.addGeometry(g)))
 
 
-def build_soundboard_top(doc, v):
+def build_soundboard_top(doc, v, name="SoundboardTop"):
     """Add the neck half (soundboard_split_x → soundboard_end_x) with the rose cut, as
-    "SoundboardTop"."""
+    body `name` (default "SoundboardTop")."""
     rose_span(v)  # raises before any geometry if the rose doesn't fit
-    body = _plate_body(doc, v, "SoundboardTop", -10.0, v["soundboard_split_x"],
+    body = _plate_body(doc, v, name, -10.0, v["soundboard_split_x"],
                        "-10", "Params.soundboard_split_x")
     s_r = _sketch(body, "RoseShape", "XY_Plane")
     s_r.setExpression(".AttachmentOffset.Base.x", "Params.rose_x")

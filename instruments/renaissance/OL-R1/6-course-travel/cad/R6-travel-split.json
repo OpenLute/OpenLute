@@ -1,0 +1,12 @@
+{
+  "preset": "R6-travel",
+  "layout": "split",
+  "overrides": {
+    "courses": 6,
+    "string_length": 550.0,
+    "body_length": 399.47,
+    "body_width": 268.95,
+    "split_layout": 1,
+    "soundboard_split_x_ratio": 0.4806368438180589
+  }
+}

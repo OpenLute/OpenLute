@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 
 from openlute.params import (ROWS, reference_values, peg_holes, nut_strings,
-                             bridge_holes, rose_span)
+                             bridge_holes, rose_span, soundboard_seam)
 
 # The presets/ folder, next to openlute/.
 PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
@@ -18,13 +18,24 @@ PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
 # The tested parameter ranges from tools/param_limits.py, in docs/.
 LIMITS_PATH = Path(__file__).resolve().parent.parent / "docs" / "param-limits.json"
 
-_GEOMETRY_CHECKS = (peg_holes, nut_strings, bridge_holes, rose_span)
+_GEOMETRY_CHECKS = (peg_holes, nut_strings, bridge_holes, rose_span, soundboard_seam)
 
 # Old preset name (lower case) -> current name, so `--preset OLD` keeps working.
 # Renamed 2026-11-13: the small presets are the travel-sized ones. (The full-length
 # slim body was called R7-travel first, now R7-slim; that name now means the small
 # R7, so it is not an alias.)
 RENAMED = {"r6-small": "R6-travel", "r7-small": "R7-travel"}
+
+# Manufacturing layouts (tasks/print-2-split.md): applied between a preset's
+# overrides and the user's, and allowed only for the listed presets. "full" is
+# the unsplit layout every preset builds by default. The split layout moves the
+# soundboard joint to x 192 on the travel body (rose clear by 5.42).
+LAYOUTS = {
+    "full": {"presets": None, "overrides": {}},
+    "split": {"presets": ("R6-travel", "R7-travel"),
+              "overrides": {"split_layout": 1,
+                            "soundboard_split_x_ratio": 192.0 / 399.47}},
+}
 
 
 def _preset_paths():
@@ -57,16 +68,34 @@ def rename_note(name):
     return "preset %s was renamed %s" % (name, new) if new else None
 
 
-def resolve(preset, overrides=None):
+def layout_overrides(preset_name, layout):
+    """The overrides `layout` adds for `preset_name`.
+
+    Raises ValueError for an unknown layout, or one the preset doesn't support
+    (the message names the presets that do).
+    """
+    if layout not in LAYOUTS:
+        raise ValueError("unknown layout %r; known layouts: %s"
+                         % (layout, ", ".join(sorted(LAYOUTS))))
+    allowed = LAYOUTS[layout]["presets"]
+    if allowed is not None and str(preset_name).lower() not in {a.lower() for a in allowed}:
+        raise ValueError("layout %s is only for %s, not %s"
+                         % (layout, " and ".join(allowed), preset_name))
+    return dict(LAYOUTS[layout]["overrides"])
+
+
+def resolve(preset, overrides=None, layout="full"):
     """The merged input overrides to build with: the preset's `overrides`, then
-    `overrides` on top (later wins).
+    the layout's (`layout_overrides`), then `overrides` on top (later wins).
 
     `preset` may be a loaded preset dict or a preset name (then `load_preset`).
-    Returns a new dict; does not validate.
+    Returns a new dict; does not validate, but raises ValueError for a layout
+    the preset doesn't support.
     """
     if isinstance(preset, str):
         preset = load_preset(preset)
     merged = dict(preset.get("overrides") or {})
+    merged.update(layout_overrides(preset.get("name", ""), layout))
     if overrides:
         merged.update(overrides)
     return merged
@@ -133,6 +162,8 @@ def validate(overrides, limits=None):
         courses = overrides["courses"]
         if courses != int(courses) or not 6 <= courses <= 8:
             problems.append("courses: must be a whole number from 6 to 8")
+    if overrides.get("split_layout", 0) not in (0, 1):
+        problems.append("split_layout: must be 0 or 1")
     # Past last_ok the geometry is either known to break or was never built,
     # so a preset or a web form must stay inside the tested range. The file
     # may still list aliases that are no longer params; skip those silently.

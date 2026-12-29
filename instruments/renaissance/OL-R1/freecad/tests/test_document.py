@@ -1,17 +1,22 @@
-"""Saved documents carry the GUI section, so FreeCAD opens them with the tips shown."""
+"""Saved documents carry the licence and a GUI section that shows the tips on opening."""
 import os
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
-from openlute.document import App, gui_document_xml, save
+from openlute.document import LICENSE_URL, App, gui_document_xml, save
 
 
 def visibility(xml):
     root = ET.fromstring(xml)
     return {vp.get("name"): vp.find(".//Bool").get("value")
             for vp in root.iter("ViewProvider")}
+
+
+def licence(xml):
+    props = {p.get("name"): p for p in ET.fromstring(xml).find("Properties")}
+    return tuple(props[n].find("String").get("value") for n in ("License", "LicenseURL"))
 
 
 class TestGuiDocument(unittest.TestCase):
@@ -33,7 +38,8 @@ class TestGuiDocument(unittest.TestCase):
                 save(doc, out)
                 with zipfile.ZipFile(out) as z:
                     vis = visibility(z.read("GuiDocument.xml"))
-                    self.assertIn("Document.xml", z.namelist())
+                    self.assertEqual(licence(z.read("Document.xml")),
+                                     ("CERN-OHL-S-2.0", LICENSE_URL))
                 self.assertEqual(vis["Body"], "true")
                 self.assertEqual(vis["Box"], "true")
                 self.assertEqual(set(vis), {o.Name for o in doc.Objects})

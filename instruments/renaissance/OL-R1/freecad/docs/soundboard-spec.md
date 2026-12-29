@@ -80,6 +80,20 @@ the bridge lengthens with the courses or pitch (`tasks/strings-2-widths.md`).
 - Volume check: section 58.4 × 100 − channel 810 − holes about 230 ≈ 4800 (reference
   4773).
 
+## Split layout seam (travel presets, `--layout split`)
+`tasks/print-2-split.md` decisions 1–3. The joint moves to x 192 (ratio 192 / 399.47) and
+each half is cut along X at y = `soundboard_seam_y` (55, treble side) into Main (y < 55,
+carrying the bridge or the rose) and Strip, with a half-lap:
+- Main keeps its inside layer (z 0 → `soundboard_lap_z` −1.25) as a tongue to y 61
+  (`soundboard_lap_width` 6); nothing near the bridge is cut away.
+- Strip keeps the playing layer from y 55.2 (top at z −1.45) and full thickness from
+  y 61.2: the 0.2 `soundboard_lap_clearance` is on all three lap faces, off Strip.
+- `soundboard_seam` rejects values putting the bridge's treble end within 5 of the seam
+  or the rose within 12 (R7-travel: 5.38 and 12.61; R6-travel: 12.46 and 12.61).
+- Built as one `Seam` pocket (YZ sketch, through all along X) on each piece;
+  `tests/test_split_layout.py` checks the pieces against the unsplit build at x 192:
+  the only lost volume is the clearance gap (about 317 and 306 mm³).
+
 ## Acceptance (2026-11-01, step 4)
 
 Measured against the pinned STLs (two-sided max, n = 20000 per box); tests in

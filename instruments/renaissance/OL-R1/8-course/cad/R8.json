@@ -1,0 +1,7 @@
+{
+  "preset": "R8",
+  "layout": "full",
+  "overrides": {
+    "courses": 8
+  }
+}

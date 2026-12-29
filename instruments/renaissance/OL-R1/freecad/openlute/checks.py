@@ -8,7 +8,8 @@ and reports, as a sorted list of strings (empty means OK):
 - `solids <name> <n>` — the body is not exactly one solid;
 - `overlap <a> <b> <v>` — bodies a and b (named in document order) interfere:
   `a.Shape.common(b.Shape).Volume` is over the limit. The limit is
-  `tail_overlap` (default 2.5 mm³) for BottomBrace3 and BowlBottom — the
+  `tail_overlap` (default 2.5 mm³) for BottomBrace3 and BowlBottom (or each
+  split layout bowl half) — the
   brace tail deliberately runs into the solid bowl tail — and 0.01 mm³ for
   every other pair. The tail overlap grows as the body shrinks (fresh builds,
   2026-11-13: 1.54 at the reference, 1.86 at body_length ×0.95, 2.07 at ×0.92,
@@ -26,6 +27,10 @@ from itertools import combinations
 from .document import HIDDEN_BODIES
 
 TAIL_PAIR = frozenset(("BottomBrace3", "BowlBottom"))
+# The split layout's bowl seam (tasks/print-2-split.md) runs through that tail, so
+# the brace meets both halves (R7-travel: 1.03 each, 2.06 in all).
+TAIL_PAIRS = (TAIL_PAIR, frozenset(("BottomBrace3", "BowlBottomBass")),
+              frozenset(("BottomBrace3", "BowlBottomTreble")))
 
 
 def _boxes_touch(a, b):
@@ -50,7 +55,7 @@ def structural_problems(doc, tail_overlap=2.5):
         if not _boxes_touch(a.Shape.BoundBox, b.Shape.BoundBox):
             continue
         volume = a.Shape.common(b.Shape).Volume
-        limit = tail_overlap if {a.Name, b.Name} == TAIL_PAIR else 0.01
+        limit = tail_overlap if {a.Name, b.Name} in TAIL_PAIRS else 0.01
         if volume > limit:
             problems.append("overlap %s %s %.3f" % (a.Name, b.Name, volume))
     return sorted(problems)
