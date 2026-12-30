@@ -1,0 +1,8 @@
+{
+  "preset": "R7-slim",
+  "layout": "full",
+  "overrides": {
+    "courses": 7,
+    "body_width": 267.0
+  }
+}

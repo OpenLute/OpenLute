@@ -59,18 +59,32 @@ class StlRoundTrip(unittest.TestCase):
 class ParseArgs(unittest.TestCase):
     def test_defaults(self):
         self.assertEqual(parse_args(["--out", "d"]),
-                         ("R7", {}, "d", (305.0, 305.0, 280.0), 3.0))
+                         ("R7", {}, "d", (305.0, 305.0, 280.0), 3.0, "full",
+                          0.01))
+
+    def test_layout_choices(self):
+        self.assertEqual(parse_args(["--layout", "split", "--out", "d"])[5], "split")
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            parse_args(["--layout", "halves", "--out", "d"])
 
     def test_bed_and_margin(self):
         args = parse_args(["--bed", "220x220X250", "--margin", "1.5", "--out", "d"])
-        self.assertEqual(args[3:], ((220.0, 220.0, 250.0), 1.5))
+        self.assertEqual(args[3:5], ((220.0, 220.0, 250.0), 1.5))
         for bad in ("220x220", "axbxc", "0x220x250"):
             with self.subTest(bed=bad), self.assertRaises(SystemExit), \
                     mock.patch("sys.stderr"):
                 parse_args(["--bed", bad, "--out", "d"])
 
+    def test_tolerance(self):
+        args = parse_args(["--tolerance", "0.05", "--out", "d"])
+        self.assertEqual(args[6], 0.05)
+        for bad in ("0", "-1", "nan", "2", "fine"):
+            with self.subTest(tolerance=bad), self.assertRaises(SystemExit), \
+                    mock.patch("sys.stderr"):
+                parse_args(["--tolerance", bad, "--out", "d"])
+
     def test_repeated_set_types(self):
-        preset, sets, out, _, _ = parse_args(
+        preset, sets, out, _, _, _, _ = parse_args(
             ["--preset", "R7", "--set", "courses=8",
              "--set", "body_width=150.5", "--set", "rose_diameter=wide",
              "--out", "d"])
@@ -102,6 +116,29 @@ class ValidationRefusal(unittest.TestCase):
             self.assertEqual(proc.returncode, 2)
             self.assertIn("R7", proc.stderr)
             self.assertNotIn("Traceback", proc.stderr)
+            self.assertEqual(os.listdir(out), [])
+
+    def test_split_layout_on_a_full_size_preset_exits_2(self):
+        # tasks/print-2-split.md: refused, naming the travel presets, until a
+        # later task covers the full-size bodies.
+        with tempfile.TemporaryDirectory() as out:
+            proc = subprocess.run(
+                [sys.executable, "-m", "openlute.build", "--preset", "R7",
+                 "--layout", "split", "--out", out],
+                capture_output=True, text=True, cwd=REPO)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("R6-travel and R7-travel", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            self.assertEqual(os.listdir(out), [])
+
+    def test_split_layout_flag_cannot_be_set_directly(self):
+        with tempfile.TemporaryDirectory() as out:
+            proc = subprocess.run(
+                [sys.executable, "-m", "openlute.build", "--preset", "R7-travel",
+                 "--set", "split_layout=1", "--out", out],
+                capture_output=True, text=True, cwd=REPO)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("--layout split", proc.stderr)
             self.assertEqual(os.listdir(out), [])
 
 
@@ -150,6 +187,7 @@ class RealBuild(unittest.TestCase):
         with open(os.path.join(self.out, self.name + ".json")) as f:
             data = json.load(f)
         self.assertEqual(data["preset"], self.name)
+        self.assertEqual(data["layout"], "full")
         self.assertEqual(data["overrides"], resolve(self.preset))
 
     def test_stl_volumes_match_shape_volumes(self):

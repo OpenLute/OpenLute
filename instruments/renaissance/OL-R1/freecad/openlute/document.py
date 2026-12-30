@@ -4,6 +4,7 @@
 """
 import sys
 import zipfile
+from functools import partial
 from xml.sax.saxutils import quoteattr
 
 from . import fc  # noqa: F401
@@ -11,7 +12,8 @@ import FreeCAD as App
 
 from .bowl import (build_bowl_bars, build_bowl_bottom, build_bowl_crown_tab,
                    build_bowl_doublers, build_bowl_envelope, build_bowl_lugs,
-                   build_bowl_neck_tool, build_bowl_top, build_bowl_top_bar)
+                   build_bowl_neck_tool, build_bowl_piece, build_bowl_top,
+                   build_bowl_top_bar, build_neck_block)
 from .braces import (build_bottom_brace1, build_bottom_brace2, build_bottom_brace3,
                      build_bottom_brace4, build_connector, build_top_brace1,
                      build_top_brace2)
@@ -19,9 +21,11 @@ from .fretboard import build_fretboard
 from .neck import build_neck
 from .nut import build_nut
 from .params import (ROWS, bridge_holes, nut_strings, peg_holes, reference_values,
-                     rose_span)
+                     rose_span, soundboard_seam)
 from .pegbox import build_pegbox
-from .soundboard import build_soundboard_bottom, build_soundboard_top
+from .soundboard import (build_soundboard_bottom, build_soundboard_bottom_main,
+                         build_soundboard_bottom_strip, build_soundboard_top,
+                         build_soundboard_top_main, build_soundboard_top_strip)
 from .strap import build_strap_handle, build_strap_slot_tool
 
 # (body name, builder) in build order; each builder is build_x(doc, values).
@@ -38,6 +42,33 @@ PARTS = [("Neck", build_neck), ("Pegbox", build_pegbox), ("Fretboard", build_fre
          ("BowlTopBar", build_bowl_top_bar), ("BowlNeckTool", build_bowl_neck_tool),
          ("BowlBottom", build_bowl_bottom), ("BowlTop", build_bowl_top),
          ("StrapSlotTool", build_strap_slot_tool), ("StrapHandle", build_strap_handle)]
+
+# Split layout (tasks/print-2-split.md): body name -> the bodies replacing it.
+SPLIT_PARTS = {
+    "SoundboardBottom": [("SoundboardBottomMain", build_soundboard_bottom_main),
+                         ("SoundboardBottomStrip", build_soundboard_bottom_strip)],
+    "SoundboardTop": [("SoundboardTopMain", build_soundboard_top_main),
+                      ("SoundboardTopStrip", build_soundboard_top_strip)],
+    # no cross bars: a centre seam would cut them (decision 4)
+    "BowlBars": [], "BowlTopBar": [],
+    "BowlBottom": [("BowlBottomBass", partial(build_bowl_piece, top=False, side="Bass")),
+                   ("BowlBottomTreble", partial(build_bowl_piece, top=False,
+                                                side="Treble"))],
+    "BowlTop": [("BowlTopBass", partial(build_bowl_piece, top=True, side="Bass")),
+                ("BowlTopTreble", partial(build_bowl_piece, top=True, side="Treble")),
+                ("NeckBlock", build_neck_block)],
+}
+
+
+def parts_for(values):
+    """PARTS for these Params values: in the split layout (`split_layout` 1) each
+    body in SPLIT_PARTS is replaced by its pieces, in place."""
+    if not values.get("split_layout"):
+        return list(PARTS)
+    parts = []
+    for name, builder in PARTS:
+        parts.extend(SPLIT_PARTS.get(name, [(name, builder)]))
+    return parts
 
 
 def _write_params(sheet, rows, overrides):
@@ -67,6 +98,7 @@ def check_params(doc):
     nut_strings(p)
     bridge_holes(p)
     rose_span(p)
+    soundboard_seam(p)
 
 
 def recompute_failures(doc):
@@ -114,7 +146,7 @@ def build(overrides=None, name="OpenLute"):
     _write_params(sheet, ROWS, overrides)
     doc.recompute()
     values = reference_values(overrides=overrides)
-    for _, builder in PARTS:
+    for _, builder in parts_for(values):
         builder(doc, values)
     doc.recompute()
     _show_tips(doc)
@@ -126,11 +158,20 @@ def build(overrides=None, name="OpenLute"):
 
 
 HIDDEN_BODIES = ("BowlEnvelope", "BowlDoublers", "BowlCrownTab", "BowlLugs", "BowlBars",
-                 "BowlTopBar", "BowlNeckTool", "StrapSlotTool")
+                 "BowlTopBar", "BowlNeckTool", "StrapSlotTool",
+                 # split layout: the whole halves the pieces are cut from, and the
+                 # seam doublers the Bass pieces fuse
+                 "BowlBottomWhole", "BowlTopWhole", "BowlBottomSeamOwn", "BowlBottomSeamLap", "BowlTopSeamOwn",
+                 "BowlTopSeamLap", "NeckBlockSpigot")
 
 # The part bodies that are actually printed: everything in PARTS except the
 # helper bodies, in build order. The build CLI writes one STL per name here.
 PRINTED_PARTS = tuple(name for name, _ in PARTS if name not in HIDDEN_BODIES)
+
+
+def printed_parts(values):
+    """PRINTED_PARTS for these Params values (the split layout's pieces in place)."""
+    return tuple(name for name, _ in parts_for(values) if name not in HIDDEN_BODIES)
 
 
 def _show_tips(doc):
@@ -168,8 +209,15 @@ def gui_document_xml(visibility):
             "</Document>\n")
 
 
+# The licence recorded in the saved file; FreeCAD's default is "All rights reserved".
+LICENSE = "CERN-OHL-S-2.0"
+LICENSE_URL = "https://spdx.org/licenses/CERN-OHL-S-2.0.html"
+
+
 def save(doc, out):
-    """Save doc to out, adding the GUI section so it opens with the tips visible."""
+    """Save doc to out with the project's licence, adding the GUI section so it opens
+    with the tips visible."""
+    doc.License, doc.LicenseURL = LICENSE, LICENSE_URL
     doc.saveAs(out)
     with zipfile.ZipFile(out) as z:
         if "GuiDocument.xml" in z.namelist():

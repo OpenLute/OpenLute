@@ -415,8 +415,44 @@ STRAP_ROWS = [
 # aliases are shared, so a part may reference another part's rows.
 # BODY_ROWS goes first: derived rows are evaluated in row order, and neck_heel_x
 # depends on it.
+# Manufacturing layout, separate from the preset's musical size (tasks/print-2-split.md).
+# Last, so adding it moved no existing Params cell.
+LAYOUT_ROWS = [
+    ("split_layout", 0, "build",
+     "1: split layout for 220 mm beds (build --layout split, travel presets only); "
+     "0: full layout"),
+    # Split layout soundboard seam (tasks/print-2-split.md decisions 2 and 3): each
+    # half is cut along X into Main (y < seam, with the bridge or the rose) and
+    # Strip (treble side). Half-lap: Main's inside layer runs on as a tongue; the
+    # clearance comes off Strip, so nothing is cut away near the bridge.
+    ("soundboard_seam_y", 55.0, "const",
+     "split layout: soundboard seam line on the playing face"),
+    ("soundboard_lap_width", 6.0, "const", "Main's tongue runs this far past the seam"),
+    ("soundboard_lap_z", "=-soundboard_thickness / 2", "derived",
+     "lap boundary: Main's tongue is z 0 → here"),
+    ("soundboard_lap_clearance", "=bowl_joint_clearance", "derived",
+     "gap on every lap face, taken off Strip"),
+    # Split layout bowl seam (decision 4): both bowl halves cut at y 0 into Bass
+    # (y < 0) and Treble; the Bass half carries a doubler strip along the seam,
+    # against its own inner wall for y −w → 0 and seam clearance off the Treble
+    # half's for 0 → w. It skips the crown tab's span (by the clearance) and
+    # starts where the tail's inner radius allows.
+    ("bowl_seam_doubler_t", "=bowl_tab_t", "derived", "seam doubler thickness"),
+    ("bowl_seam_doubler_w", 12.0, "const", "seam doubler reach in Y each side of y 0"),
+    ("bowl_seam_doubler_from_x", 20.0, "const", "seam doubler starts here"),
+    ("bowl_seam_clearance", "=bowl_joint_clearance", "derived",
+     "gap between the seam doubler and the Treble half's inner wall, and the tab"),
+    # Split layout neck block (decision 5): the solid bowl end from bowl_block_x with
+    # the neck socket, a separate part; a half-sleeve spigot on its back slides into
+    # the bowl halves, which end at bowl_block_x.
+    ("neck_block_spigot_len", 15.0, "const", "spigot length behind bowl_block_x"),
+    ("neck_block_spigot_t", 4.0, "const", "spigot wall thickness"),
+    ("neck_block_clearance", "=bowl_joint_clearance", "derived",
+     "gap between the spigot and the bowl halves' inner wall"),
+]
+
 ROWS = (BODY_ROWS + STRING_ROWS + NECK_ROWS + PEGBOX_ROWS + FRETBOARD_ROWS + NUT_ROWS
-        + SOUNDBOARD_ROWS + BRACE_ROWS + BOWL_ROWS + STRAP_ROWS)
+        + SOUNDBOARD_ROWS + BRACE_ROWS + BOWL_ROWS + STRAP_ROWS + LAYOUT_ROWS)
 
 
 def reference_values(rows=ROWS, overrides=None):
@@ -724,6 +760,21 @@ def bowl_expected(p):
         "block_x": p["bowl_block_x"],
         "wall": p["bowl_wall"],
     }
+
+
+def soundboard_seam(p):
+    """(bridge clearance, rose clearance) to the split layout's seam; raises
+    ValueError if either is under its minimum (5 and 12, tasks/print-2-split.md).
+    Returns None in the full layout, which has no seam."""
+    if not p.get("split_layout"):
+        return None
+    bridge = p["soundboard_seam_y"] - p["bridge_treble_end_y"]
+    rose = p["soundboard_seam_y"] - p["rose_diameter"] / 2
+    if bridge < 5 or rose < 12:
+        raise ValueError("soundboard seam y %.1f is too close: bridge end %.1f away "
+                         "(min 5), rose %.1f away (min 12)"
+                         % (p["soundboard_seam_y"], bridge, rose))
+    return bridge, rose
 
 
 def rose_span(p):

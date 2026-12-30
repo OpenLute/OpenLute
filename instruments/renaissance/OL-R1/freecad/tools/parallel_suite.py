@@ -36,7 +36,7 @@ KNOWN_SECONDS = {
     "test_braces": 236, "test_combinations": 220, "test_strings": 200,
     "test_presets_build": 116, "test_braces_reference": 70,
     "test_nut_params": 49, "test_soundboard_params": 49, "test_pegbox_params": 40,
-    "test_build_cli": 32,
+    "test_build_cli": 32, "test_split_layout": 600,
 }
 UNKNOWN_SECONDS = 120
 

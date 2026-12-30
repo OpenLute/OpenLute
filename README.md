@@ -68,8 +68,11 @@ OpenLute is an actively developing project.
 | | |
 |---|---|
 | **Current design** | OL-R1 |
-| **Configuration** | 7-course Renaissance lute |
+| **Official configuration** | 7-course Renaissance lute |
+| **Other configurations** | 7-course slim, 7-course travel, 6-course travel, 8-course |
 | **Status** | Experimental |
+
+The 7-course lute from the original Fusion 360 files is the only one built and strung so far, and it is the recommended print. The other configurations, and a FreeCAD version of the 7-course lute, come from a FreeCAD model that has not been strung yet. The [OL-R1 overview](instruments/renaissance/OL-R1/) lists what has been printed.
 
 The designs and documentation will continue to evolve as they are built and tested.
 
@@ -123,7 +126,7 @@ The current OpenLute design can be found here:
 
 **[OL-R1 — 7-Course Renaissance Lute](instruments/renaissance/OL-R1/7-course/)**
 
-Start there for the current design files and build documentation.
+Start there for the current design files and build documentation. The other OL-R1 configurations are listed in the [OL-R1 overview](instruments/renaissance/OL-R1/).
 
 ---
 

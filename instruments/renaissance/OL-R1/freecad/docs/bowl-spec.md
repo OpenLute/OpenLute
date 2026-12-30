@@ -150,6 +150,33 @@ ends at x 442.62 (reference 442.77, its neck being 0.16 lower); at `body_width` 
 the smaller tip lies inside the passage (x max 439.37). Same at `body_width` ×0.9 / ×1.05,
 `bowl_split_x` 230, `neck_width_heel` ±10%.
 
+## Split layout seam (travel presets, `--layout split`)
+
+Decisions in `tasks/print-2-split.md` (4, 5). The default layout is unchanged.
+
+- Each half is built whole without its cross bars (`BowlBars`, `BowlTopBar` are not
+  built: a centre seam would cut them; the wall lugs stay), as the hidden bodies
+  `BowlBottomWhole` / `BowlTopWhole`, then cut at y 0 into `Bowl{Bottom,Top}Bass`
+  (y < 0) and `...Treble` (y > 0); each piece starts from a binder of the whole half.
+- Seam doubler, fused to the Bass pieces: a wall-following strip `bowl_seam_doubler_t`
+  (= `bowl_tab_t`, 2) thick, flat against the Bass wall from y −12 to 0
+  (`...SeamOwn`) and `bowl_seam_clearance` (0.2) off the Treble wall from y 0 to +12
+  (`...SeamLap`). Bowl-Bot's runs from x `bowl_seam_doubler_from_x` (20) to the crown
+  tab, Bowl-Top's from the tab to the neck block's spigot, each 0.2 clear of both.
+- Neck block (decision 5): `NeckBlock` is the whole Bowl-Top (with the neck socket) cut
+  to x ≥ `bowl_block_x`, and the Bowl-Top pieces are cut to x < `bowl_block_x`. A
+  half-sleeve spigot (hidden helper `NeckBlockSpigot`) is fused on its back:
+  `neck_block_spigot_t` (4) thick, `neck_block_spigot_len` (15) long, standing
+  `neck_block_clearance` (0.2) off the halves' inner wall. The halves butt the block's
+  back face; string tension pushes the block into them.
+- BottomBrace3's tail end runs into both Bowl-Bot pieces (1.03 each on R7-travel), so
+  the tail allowance (`checks.TAIL_PAIRS`) covers each piece.
+- Measured on R7-travel (R6-travel is the same: one body): the reassembled pieces gain
+  exactly the doubler (Bowl-Top: 6946.5) and the spigot (14412.4), and lose only
+  the cross bars (all but the ends sunk in the wall: 545 of 23776 mm³ stays on
+  Bowl-Bot); all five pieces fit 220 × 220 × 250 at a 3 mm margin. Tested in
+  `tests/test_split_layout.py`.
+
 ## Fit checks (measured)
 
 - Bowl-Bot vs Bowl-Top: common 0, distance 0.

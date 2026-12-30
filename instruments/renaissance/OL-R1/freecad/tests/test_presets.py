@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from openlute import presets
+from openlute.params import reference_values
 
 
 class PresetFiles(unittest.TestCase):
@@ -202,6 +203,51 @@ class LoadLimits(unittest.TestCase):
         self.assertLess(low, high)
         self.assertEqual(presets.validate({"bottom_brace4_y_ratio": -0.2539},
                                           limits={"bottom_brace4_y_ratio": (low, high)}), [])
+
+
+class Layouts(unittest.TestCase):
+    """tasks/print-2-split.md: the split layout, travel presets only."""
+
+    def test_full_layout_adds_nothing(self):
+        for name in presets.preset_names():
+            self.assertEqual(presets.resolve(name, layout="full"), presets.resolve(name),
+                             name)
+
+    def test_split_sets_the_flag_and_moves_the_joint_to_x_192(self):
+        for name in ("R6-travel", "R7-travel", "r7-TRAVEL"):
+            merged = presets.resolve(name, layout="split")
+            self.assertEqual(merged["split_layout"], 1, name)
+            p = reference_values(overrides=merged)
+            self.assertAlmostEqual(p["soundboard_split_x"], 192.0, places=9)
+            self.assertAlmostEqual(p["bowl_split_x"], 209.0, places=9)
+            self.assertEqual(presets.validate(merged), [], name)
+
+    def test_rose_clears_the_moved_joint_by_5_42(self):
+        p = reference_values(overrides=presets.resolve("R7-travel", layout="split"))
+        lo = p["rose_x"] - p["rose_diameter"] / 2
+        self.assertAlmostEqual(lo - p["soundboard_split_x"], 5.42, places=2)
+
+    def test_user_override_still_wins_over_the_layout(self):
+        merged = presets.resolve("R7-travel", {"soundboard_split_x_ratio": 0.47},
+                                 layout="split")
+        self.assertEqual(merged["soundboard_split_x_ratio"], 0.47)
+
+    def test_split_is_refused_for_other_presets(self):
+        for name in presets.preset_names():
+            if name in ("R6-travel", "R7-travel"):
+                continue
+            with self.subTest(preset=name), self.assertRaises(ValueError) as cm:
+                presets.resolve(name, layout="split")
+            self.assertIn("R6-travel and R7-travel", str(cm.exception))
+
+    def test_unknown_layout_names_the_known_ones(self):
+        with self.assertRaises(ValueError) as cm:
+            presets.resolve("R7", layout="halves")
+        self.assertIn("full, split", str(cm.exception))
+
+    def test_split_layout_must_be_0_or_1(self):
+        self.assertIn("split_layout: must be 0 or 1",
+                      presets.validate({"split_layout": 2}, limits={}))
 
 
 class EveryPresetFile(unittest.TestCase):

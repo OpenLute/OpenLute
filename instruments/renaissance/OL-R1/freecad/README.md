@@ -4,13 +4,20 @@ This folder holds a scripted, parametric FreeCAD 1.1 model of the OpenLute OL-R1
 7-course Renaissance lute, plus named presets for related configurations: R7 (OL-R1
 itself), R8, R6-travel, R7-travel and R7-slim.
 
-**The Fusion 360 file [`../7-course/cad/OL-R1-7-course.f3d`](../7-course/cad/OL-R1-7-course.f3d)
-remains the original source of the OL-R1 design.** This FreeCAD model is a
-reconstruction of it: constrained sketches, named parameters and a feature tree,
-built by scripts and checked against the upstream printable STLs in
-[`../7-course/printable/`](../7-course/printable/) within stated tolerances
-(`docs/*-spec.md`). Where the two disagree, the Fusion 360 file and the upstream
-STLs are authoritative for OL-R1.
+OL-R1 was designed in Fusion 360. The original file and its STLs are in
+[`../7-course/original-fusion/`](../7-course/original-fusion/). This FreeCAD model is a
+reconstruction of it: constrained sketches, named parameters and a feature tree, built
+by scripts and checked against the original STLs within stated tolerances
+(`docs/*-spec.md`).
+
+**The plan is to make the FreeCAD model the main version, but the Fusion original is
+still the recommended R7 print.** It is the only version that has been built and strung,
+and it has held string tension for months. From the FreeCAD model, only the full layout
+of R7-travel has been printed, and it is not assembled yet. The split layout has never
+been printed, and its seams are untested under string tension.
+
+The finished files for each lute (FreeCAD model, STLs, pictures, build status) are in
+the configuration folders beside this one, listed in [`../README.md`](../README.md).
 
 The model sits at the OL-R1 design level, beside the configuration folders, because
 one set of scripts builds R7 and the other configurations (different course counts
@@ -27,10 +34,11 @@ are OL-R1-shaped variants, not upstream OpenLute instruments.
   revision and coordinate frame (`reference-baseline.md`), parameter limits
   (`param-limits.md`, `param-limits.json`), the variants plan (`variants-plan.md`) and the Lute Designer provenance log
   (`lutedesigner-provenance.md`)
-- `tasks/`: design notes for the nut, pegbox, soundboard and string parameters that
-  the code and specs refer to
+- `tasks/`: design notes for the nut, pegbox, soundboard, string parameters and split
+  layout that the code and specs refer to
 - `tests/`: the unittest suite
-- `tools/`: comparison, measurement, outline-fit and parallel test tools
+- `tools/`: export, rendering, comparison, measurement, outline-fit and parallel test
+  tools
 - [`NOTICE.md`](NOTICE.md): upstream attribution, the modification notice and the
   source location
 
@@ -54,7 +62,21 @@ file of the exact overrides. `--set alias=value` overrides on top of a preset an
 checked against the known limits before anything is built. After export every
 printed part is checked against the printer bed (`--bed 305x305x280 --margin 3` by
 default, any Z rotation allowed); a part that doesn't fit is reported and the exit
-status is 3.
+status is 3. `--tolerance` sets how closely the STLs follow the model (default 0.01 mm).
+
+`tools/export_configurations.py` rebuilds the files in all the configuration folders, at
+0.05 mm. Don't edit those files by hand.
+
+For 220 × 220 beds, the travel presets have a split layout:
+
+    python3 -m openlute.build --preset R7-travel --layout split --bed 220x220x250 --out build/r7-travel-split
+
+It cuts each soundboard half at y +55 with a half-lap (`...Main` and the treble-side
+`...Strip`), each bowl half at the centreline (`...Bass` and `...Treble`, with a seam
+doubler on the Bass piece), and makes the bowl's end with the neck socket a separate
+`NeckBlock`. Every part then fits at the 3 mm margin (`docs/soundboard-spec.md`,
+`docs/bowl-spec.md`, `tasks/print-2-split.md`). Other presets refuse `--layout split`
+(exit status 2). The default is `--layout full`.
 
 The `.FCStd` file opens in the FreeCAD 1.1 GUI. Editable parameters are the `param`
 (and `build`, e.g. `courses`) rows of `openlute/params.py`; in the GUI, edit them in

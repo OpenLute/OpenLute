@@ -449,13 +449,14 @@ def _lens_shape(sk, binder, ends, r, r_expr, floor, floor_expr, tag):
 
 
 def _strip_body(doc, v, name, off2d, off_expr, plane, win, win_expr, length,
-                lenses=None, length_expr=None):
+                lenses=None, length_expr=None, inner=None):
     """Hidden helper body with one wall-following strip: a Skin-offset ring of
     `BowlCurve` (wall + t, revolved, z ≥ 0) minus the wall ring grooved out — a strip
     hanging `t` inward from the inner surface — pocketed to `win`
     (a `_keep_window` sketch on `plane`, pocketed Symmetric for `length`, bound
-    to `length_expr` if given). With
-    `lenses`, a list of (ends, r, r_expr, floor, floor_expr), one "LensShape" XY
+    to `length_expr` if given). With `inner` = (Offset2D name, value expression),
+    that deeper offset's ring is grooved out instead of the wall's, so the strip
+    stands off the wall. With `lenses`, a list of (ends, r, r_expr, floor, floor_expr), one "LensShape" XY
     sketch holds all the `_lens_shape` profiles (its external geometry a binder of
     BowlCurve) and one Groove cuts the strip's inner face before the window
     pocket."""
@@ -467,7 +468,12 @@ def _strip_body(doc, v, name, off2d, off_expr, plane, win, win_expr, length,
     rev = _revolve(body, "Ring", strip)
     _ensure_up(rev, doc)
     groove = body.newObject("PartDesign::Groove", "WallCut")
-    groove.Profile = _wall_binder(body, doc)
+    if inner:
+        cut = body.newObject("PartDesign::SubShapeBinder", "Inner")
+        cut.Support = [(_offset2d(doc, *inner), [""])]
+        groove.Profile = cut
+    else:
+        groove.Profile = _wall_binder(body, doc)
     groove.ReferenceAxis = (origin_feature(body, "X_Axis"), [""])
     groove.Angle = 180.0
     _ensure_groove(rev, groove, doc)
@@ -765,6 +771,139 @@ def _pocket_up(body, name, profile, length_expr):
     return pocket
 
 
+def _seam_x_range(v, top):
+    """(x_lo, x_hi, expressions) of a seam doubler: Bowl-Bot's from
+    bowl_seam_doubler_from_x to the crown tab, Bowl-Top's from the tab to the end
+    block's spigot; clear of the tab and the spigot by bowl_seam_clearance."""
+    c = v["bowl_seam_clearance"]
+    if top:
+        return (v["bowl_split_x"] + v["bowl_tab_to"] + c,
+                v["bowl_block_x"] - v["neck_block_spigot_len"] - c,
+                ("Params.bowl_split_x + Params.bowl_tab_to + Params.bowl_seam_clearance",
+                 "Params.bowl_block_x - Params.neck_block_spigot_len"
+                 " - Params.bowl_seam_clearance"))
+    return (v["bowl_seam_doubler_from_x"], v["bowl_split_x"] - v["bowl_tab_from"] - c,
+            ("Params.bowl_seam_doubler_from_x",
+             "Params.bowl_split_x - Params.bowl_tab_from - Params.bowl_seam_clearance"))
+
+
+def build_bowl_seam_doublers(doc, v, top):
+    """Split layout: the hidden helper bodies of one half pair's seam doubler,
+    "Bowl{Bottom,Top}SeamOwn" (against the Bass half's wall, y −w → 0) and
+    "...SeamLap" (bowl_seam_clearance off the Treble half's wall, y 0 → w), both
+    reaching bowl_wall + clearance + t from the outer surface; returns both."""
+    x_lo, x_hi, x_e = _seam_x_range(v, top)
+    w, w_e = v["bowl_seam_doubler_w"], "Params.bowl_seam_doubler_w"
+    reach = "Params.bowl_wall + Params.bowl_seam_clearance + Params.bowl_seam_doubler_t"
+    prefix = "BowlTop" if top else "BowlBottom"
+    bodies = []
+    for part, (y_lo, y_hi), y_e, inner in (
+            ("SeamOwn", (-w, 0.0), ("-" + w_e, "0"), None),
+            ("SeamLap", (0.0, w), ("0", w_e),
+             ("BowlSeamGap2D", "Params.bowl_wall + Params.bowl_seam_clearance"))):
+        bodies.append(_strip_body(doc, v, prefix + part, "BowlSeam2D", reach, "XY_Plane",
+                                  (x_lo, x_hi, y_lo, y_hi), (x_e, y_e), 500.0,
+                                  inner=inner))
+    return bodies
+
+
+_TIP = (lambda v: v["soundboard_end_x"] + v["bowl_tip_run"] + 10,
+        "Params.soundboard_end_x + Params.bowl_tip_run + 10")
+_BIG = (lambda v: v["soundboard_half"] + 10, "Params.soundboard_half + 10")
+
+
+def _cut_rect(body, name, x, y, x_e, y_e):
+    """Split layout: pocket `name` through the XY rectangle x × y, both ways."""
+    sk = _sketch(body, name + "Shape", "XY_Plane")
+    _rect(sk, x[0], x[1], y[0], y[1], x_e, y_e, "")
+    cut = body.newObject("PartDesign::Pocket", name)
+    cut.Profile = sk
+    cut.Type = "Length"
+    cut.SideType = "Symmetric"
+    cut.Length = 500.0
+    sk.Visibility = False
+
+
+def _seam_cut(body, v, bass):
+    """Split layout: pocket a bowl half to its side of y 0 (Bass keeps y < 0)."""
+    big, tip = _BIG[0](v), _TIP[0](v)
+    y = (0.0, big) if bass else (-big, 0.0)
+    y_e = (("0", _BIG[1]) if bass else ("-(%s)" % _BIG[1], "0"))
+    _cut_rect(body, "SeamCut", (-10.0, tip), y, ("-10", _TIP[1]), y_e)
+
+
+def _whole_binder(doc, v, top, name):
+    """Split layout: a document-level binder of the whole half "Bowl...Whole"
+    (hidden helper, built first if missing): a helper body can be in only one
+    Boolean, and a binder inside a body leaves the body's shape null."""
+    prefix = "BowlTop" if top else "BowlBottom"
+    whole = doc.getObject(prefix + "Whole")
+    if whole is None:
+        whole = (build_bowl_top if top else build_bowl_bottom)(
+            doc, v, prefix + "Whole", bars=False)
+        whole.Visibility = False
+    binder = doc.addObject("PartDesign::SubShapeBinder", name)
+    binder.Support = [(whole, [""])]
+    binder.Visibility = False
+    return binder
+
+
+def build_bowl_piece(doc, v, top, side):
+    """Split layout: add "Bowl{Bottom,Top}{Bass,Treble}", the whole half through
+    a binder (`_whole_binder`) as its BaseFeature, cut to its side of y 0 (and, for
+    Bowl-Top, to x < bowl_block_x: the neck block is its own part); the Bass piece
+    then fuses its seam doubler."""
+    prefix = "BowlTop" if top else "BowlBottom"
+    body = doc.addObject("PartDesign::Body", prefix + side)
+    body.BaseFeature = _whole_binder(doc, v, top, prefix + side + "Binder")
+    _seam_cut(body, v, side == "Bass")
+    if top:
+        _cut_rect(body, "BlockCut", (v["bowl_block_x"], _TIP[0](v)),
+                  (-_BIG[0](v), _BIG[0](v)), ("Params.bowl_block_x", _TIP[1]),
+                  ("-(%s)" % _BIG[1], _BIG[1]))
+    if side == "Bass":
+        if doc.getObject(prefix + "SeamOwn") is None:
+            build_bowl_seam_doublers(doc, v, top)
+        fuse = body.newObject("PartDesign::Boolean", "SeamDoubler")
+        fuse.Type = "Fuse"
+        fuse.Group = [doc.getObject(prefix + "SeamOwn"), doc.getObject(prefix + "SeamLap")]
+    doc.recompute()
+    return body
+
+
+def build_neck_block_spigot(doc, v):
+    """Split layout: the hidden helper body "NeckBlockSpigot", a wall-following
+    half-sleeve neck_block_spigot_t thick standing neck_block_clearance off the
+    inner wall, x bowl_block_x − neck_block_spigot_len → bowl_block_x + 1 (into
+    the solid block, so it fuses)."""
+    x_lo = v["bowl_block_x"] - v["neck_block_spigot_len"]
+    # full width, inside _keep_window's outer rectangle (an edge on it is degenerate)
+    half, half_e = v["soundboard_half"] + 5, "Params.soundboard_half + 5"
+    gap = "Params.bowl_wall + Params.neck_block_clearance"
+    return _strip_body(doc, v, "NeckBlockSpigot", "NeckSpigot2D",
+                       gap + " + Params.neck_block_spigot_t", "XY_Plane",
+                       (x_lo, v["bowl_block_x"] + 1, -half, half),
+                       (("Params.bowl_block_x - Params.neck_block_spigot_len",
+                         "Params.bowl_block_x + 1"), ("-(%s)" % half_e, half_e)),
+                       500.0, inner=("NeckSpigotGap2D", gap))
+
+
+def build_neck_block(doc, v):
+    """Split layout: add "NeckBlock", the whole Bowl-Top (with the neck socket)
+    through a binder, cut to x ≥ bowl_block_x, with its spigot fused on."""
+    body = doc.addObject("PartDesign::Body", "NeckBlock")
+    body.BaseFeature = _whole_binder(doc, v, True, "NeckBlockBinder")
+    _cut_rect(body, "BlockCut", (-10.0, v["bowl_block_x"]), (-_BIG[0](v), _BIG[0](v)),
+              ("-10", "Params.bowl_block_x"), ("-(%s)" % _BIG[1], _BIG[1]))
+    if doc.getObject("NeckBlockSpigot") is None:
+        build_neck_block_spigot(doc, v)
+    fuse = body.newObject("PartDesign::Boolean", "Spigot")
+    fuse.Type = "Fuse"
+    fuse.Group = [doc.getObject("NeckBlockSpigot")]
+    doc.recompute()
+    return body
+
+
 def build_bowl_neck_tool(doc, v):
     """Add the hidden helper body "BowlNeckTool": the Neck through a document-level
     binder (its BaseFeature; a binder inside a body leaves the body's shape null),
@@ -778,10 +917,11 @@ def build_bowl_neck_tool(doc, v):
     return body
 
 
-def build_bowl_bottom(doc, v):
+def build_bowl_bottom(doc, v, name="BowlBottom", bars=True):
     """Add the tail half (x 0 → bowl_split_x) with the lap-joint notches and the
-    fused cross bars and wall lugs as "BowlBottom"."""
-    body, _ = _half_body(doc, v, "BowlBottom", False)
+    fused cross bars (unless `bars` is False, split layout) and wall lugs as `name`
+    (default "BowlBottom")."""
+    body, _ = _half_body(doc, v, name, False)
     tip_x = v["soundboard_end_x"] + v["bowl_tip_run"]
     s_trim = _sketch(body, "TrimShape", "XY_Plane")
     _trim_rect(s_trim, v, v["bowl_split_x"], tip_x + 5, "Params.bowl_split_x",
@@ -801,21 +941,24 @@ def build_bowl_bottom(doc, v):
     notch.Length = 2.0 * (v["soundboard_half"] + 10)
     notch.setExpression("Length", "2 * (Params.soundboard_half + 10)")
     s_notch.Visibility = False
-    for name, builder in (("BowlBars", build_bowl_bars), ("BowlLugs", build_bowl_lugs)):
-        if doc.getObject(name) is None:
+    helpers = (("BowlBars", build_bowl_bars), ("BowlLugs", build_bowl_lugs)) if bars else (
+        ("BowlLugs", build_bowl_lugs),)
+    for helper, builder in helpers:
+        if doc.getObject(helper) is None:
             builder(doc, v)
     inlay = body.newObject("PartDesign::Boolean", "Inlay")
     inlay.Type = "Fuse"
-    inlay.Group = [doc.getObject("BowlBars"), doc.getObject("BowlLugs")]
+    inlay.Group = [doc.getObject(helper) for helper, _ in helpers]
     doc.recompute()
     return body
 
 
-def build_bowl_top(doc, v):
+def build_bowl_top(doc, v, name="BowlTop", bars=True):
     """Add the neck half (bowl_split_x → tip) with the solid end block, the
-    lap-joint tongue, the fused doubler strips, crown tab and cross bar, and the
-    neck socket as "BowlTop"."""
-    body, s_blk = _half_body(doc, v, "BowlTop", True)
+    lap-joint tongue, the fused doubler strips, crown tab and cross bar (unless
+    `bars` is False, split layout), and the neck socket as `name` (default
+    "BowlTop")."""
+    body, s_blk = _half_body(doc, v, name, True)
     s_trim = _sketch(body, "TrimShape", "XZ_Plane")
     _tongue_poly(s_trim, v)
     trim = body.newObject("PartDesign::Pocket", "Trim")
@@ -826,15 +969,15 @@ def build_bowl_top(doc, v):
     trim.setExpression("Length", "2 * (Params.soundboard_half + 10)")
     s_blk.Visibility = False
     s_trim.Visibility = False
-    for name, builder in (("BowlDoublers", build_bowl_doublers),
-                          ("BowlCrownTab", build_bowl_crown_tab),
-                          ("BowlTopBar", build_bowl_top_bar)):
-        if doc.getObject(name) is None:
+    helpers = [("BowlDoublers", build_bowl_doublers), ("BowlCrownTab", build_bowl_crown_tab)]
+    if bars:
+        helpers.append(("BowlTopBar", build_bowl_top_bar))
+    for helper, builder in helpers:
+        if doc.getObject(helper) is None:
             builder(doc, v)
     fuse = body.newObject("PartDesign::Boolean", "JointInlay")
     fuse.Type = "Fuse"
-    fuse.Group = [doc.getObject("BowlDoublers"), doc.getObject("BowlCrownTab"),
-                  doc.getObject("BowlTopBar")]
+    fuse.Group = [doc.getObject(helper) for helper, _ in helpers]
     s_sock = _sketch(body, "SocketShape", "XY_Plane")
     _socket_prism(s_sock, v)
     _pocket_up(body, "Socket", s_sock,

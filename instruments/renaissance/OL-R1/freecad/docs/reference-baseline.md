@@ -13,7 +13,8 @@ Measured 2026-10-31 with FreeCAD 1.1.4 (`tools/compare_step_stl.py`).
   git -C reference/OpenLute checkout afac5c4dc11b027f616b689ab6f614332ef391c2
   ```
 - Source of truth: `cad/OL-R1-7-course.f3d` (single Fusion timeline, named bodies, no
-  components). `printable/` holds 16 STLs.
+  components). `printable/` holds 16 STLs. These are the paths in `7-course/` at the
+  pinned revision; the same files are now in `7-course/original-fusion/`.
 
 OL-R1 history: dcc22ef (08-30, CAD + printables), a63a573 (08-31, raising bridge holes),
 a8260a9 (09-10, dovetail strengthen: f3d + Bowl-Top.stl), afac5c4 (09-11, bottom dovetail

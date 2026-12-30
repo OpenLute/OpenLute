@@ -4,19 +4,19 @@ This directory is intended to hold recommended printing parameters for the OL-R1
 
 The OL-R1 design is **experimental**. Printable files and any documented print guidance may change as the design is tested and refined.
 
-For the current STL files, see the [`printable`](../printable/) directory.
+The settings and sizes below are for the [Fusion original](../original-fusion/), the version that has been built and strung and the recommended print for now. Its STL files are in [`original-fusion/printable`](../original-fusion/printable/). The STL files from the FreeCAD model, in [`printable`](../printable/), have not been printed yet.
 
 For assembly instructions, see the [`documentation`](../documentation/) directory.
 
 ## Tested Printing Environment
 
-The current OL-R1 printable files have been developed and tested using a **Qidi Plus4** 3D printer with **Qidi Studio** slicing software.
+The original OL-R1 printable files have been developed and tested using a **Qidi Plus4** 3D printer with **Qidi Studio** slicing software.
 
 Other printers and slicers may require adjustments to print settings.
 
 ## Minimum Print Bed Size
 
-The current STL files were measured from the files in the [`printable`](../printable/) directory.
+The sizes were measured from the files in the [`original-fusion/printable`](../original-fusion/printable/) directory.
 
 The largest parts are **SndBrd-Bot** and **Bowl-Bot**. Their largest bounding-box dimensions are:
 
@@ -31,7 +31,7 @@ To check whether parts fit a given bed, use the configurator and 3D print-bed pr
 
 ## Part Bounding Boxes
 
-The table below lists the axis-aligned bounding-box dimensions of each current STL file, in millimetres, as the files are stored.
+The table below lists the axis-aligned bounding-box dimensions of each original STL file, in millimetres, as the files are stored.
 
 These dimensions describe the stored geometry. They are not recommended print orientations, and the stored Z value should not be read as the required print height.
 
