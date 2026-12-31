@@ -146,9 +146,11 @@ def _revolve(body, name, profile):
 
 
 def _ensure_up(obj, doc):
-    """Flip `obj` if its revolution went to −Z."""
+    """Flip `obj` if its revolution went to −Z. Judged by the centre of mass:
+    OpenCASCADE 7.8 (FreeCAD in the browser) pads `optimalBoundingBox` by about 1 mm,
+    which made a correct bowl look as if it reached below z 0."""
     doc.recompute()
-    if obj.Shape.optimalBoundingBox().ZMin < -1e-6:
+    if obj.Shape.Solids[0].CenterOfMass.z < 0:
         obj.Reversed = True
         doc.recompute()
 

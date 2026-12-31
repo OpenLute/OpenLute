@@ -5,10 +5,12 @@ Run: python3 -m unittest discover -s tests
 """
 import math
 import unittest
+from types import SimpleNamespace
 
 from openlute import fc  # noqa: F401  (adds FreeCAD to sys.path)
 import FreeCAD as App
 import Part
+from openlute.bowl import _ensure_up
 from openlute.document import build, set_params
 from openlute.params import bowl_expected, reference_values, widths_for
 
@@ -335,6 +337,24 @@ def check_tab_edges(test, doc, p):
                 pt = V(x, sgn * (r * sin_t + dy), r * cos_t)
                 with test.subTest(x=x, side=sgn, dy=dy):
                     test.assertEqual(top.isInside(pt, 1e-6, True), inside, pt)
+
+
+class RevolutionSide(unittest.TestCase):
+    """`_ensure_up` flips a revolution only if it really lies below z 0."""
+
+    def flipped(self, z, bbox_z_min):
+        obj = SimpleNamespace(Reversed=False, Shape=SimpleNamespace(
+            Solids=[SimpleNamespace(CenterOfMass=V(200, 0, z))],
+            optimalBoundingBox=lambda *_: SimpleNamespace(ZMin=bbox_z_min)))
+        _ensure_up(obj, SimpleNamespace(recompute=lambda: None))
+        return obj.Reversed
+
+    def test_padded_bounding_box_does_not_flip_an_upright_bowl(self):
+        # OpenCASCADE 7.8 gives ZMin −0.99 for a bowl that starts at z 0.
+        self.assertFalse(self.flipped(60.0, -0.99))
+
+    def test_bowl_below_the_soundboard_is_flipped(self):
+        self.assertTrue(self.flipped(-60.0, -145.7))
 
 
 class BowlMath(unittest.TestCase):
