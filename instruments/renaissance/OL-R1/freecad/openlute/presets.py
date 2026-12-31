@@ -9,8 +9,8 @@ import json
 import math
 from pathlib import Path
 
-from openlute.params import (ROWS, reference_values, peg_holes, nut_strings,
-                             bridge_holes, rose_span, soundboard_seam)
+from openlute.params import (ROWS, reference_values, dowel_holes, peg_holes,
+                             nut_strings, bridge_holes, rose_span, soundboard_seam)
 
 # The presets/ folder, next to openlute/.
 PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
@@ -18,7 +18,8 @@ PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
 # The tested parameter ranges from tools/param_limits.py, in docs/.
 LIMITS_PATH = Path(__file__).resolve().parent.parent / "docs" / "param-limits.json"
 
-_GEOMETRY_CHECKS = (peg_holes, nut_strings, bridge_holes, rose_span, soundboard_seam)
+_GEOMETRY_CHECKS = (dowel_holes, peg_holes, nut_strings, bridge_holes, rose_span,
+                    soundboard_seam)
 
 # Old preset name (lower case) -> current name, so `--preset OLD` keeps working.
 # Renamed 2026-11-13: the small presets are the travel-sized ones. (The full-length

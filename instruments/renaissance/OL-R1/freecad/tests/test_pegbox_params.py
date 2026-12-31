@@ -2,7 +2,9 @@
 import unittest
 
 from openlute import document  # imports FreeCAD via openlute.fc
-from openlute.params import param_names, peg_holes, pegbox_expected, reference_values, strings_for
+from openlute.params import (dowel_holes, param_names, peg_holes, pegbox_expected,
+                             reference_values, strings_for)
+from openlute.presets import resolve, validate
 
 import FreeCAD as App
 
@@ -35,6 +37,26 @@ class TestPegHoles(unittest.TestCase):
                 self.assertAlmostEqual(p["pegbox_top_z"] - holes[-1][1],
                                        p["peg_hole_top_margin"], delta=1e-9)
         self.assertEqual(reference_values()["pegbox_length"], 185.0)
+
+
+class TestDowelHoles(unittest.TestCase):
+    def test_every_7_and_8_course_preset_keeps_the_reference_height(self):
+        for name in ("R7", "R7-slim", "R7-travel", "R8"):
+            with self.subTest(preset=name):
+                p = reference_values(overrides=resolve(name))
+                self.assertEqual(dowel_holes(p), [(-8.67, 14.17), (8.67, 14.17)])
+
+    def test_thin_neck_lowers_them_with_its_back(self):
+        p = reference_values(overrides=resolve("R6-travel"))
+        self.assertAlmostEqual(p["dowel_z"], 11.06, delta=0.005)
+        self.assertAlmostEqual(p["neck_height_end"] - p["dowel_z"], 7.8, delta=1e-9)
+        dowel_holes(p)
+
+    def test_too_thin_a_neck_is_refused(self):
+        thin = {"courses": 6, "nut_course_pitch": 8.0}
+        with self.assertRaisesRegex(ValueError, "too thin for the dowels"):
+            dowel_holes(reference_values(overrides=thin))
+        self.assertIn("too thin for the dowels", " ".join(validate(thin, limits={})))
 
 
 class TestPegboxExpected(unittest.TestCase):

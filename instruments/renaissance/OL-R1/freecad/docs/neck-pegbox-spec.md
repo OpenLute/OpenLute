@@ -79,6 +79,14 @@ Everything else is a fixed constant or a ratio; neither is a parameter.
     per side.
 - **Dowel holes** (M), 2 × Ø7.0 blind holes along -X from the end face, at y ±8.67,
   z 14.17, depth 21.0 (flat bottoms at x 609.81).
+  - **I:** the bore size, spacing and depths are fixed, so every variant takes the same
+    rods. The height is `dowel_z` = the lower of 14.17 (`dowel_max_z`) and
+    `neck_height_end` − 7.8 (`dowel_back_drop`). A neck as thick as OL-R1's or thicker
+    keeps 14.17; a thinner one lowers the bores with its back. At a fixed 14.17 they
+    broke through the back of the 6-course neck. With the rule, R6-travel has them at
+    z 11.06 with at least 2.5 mm of neck around them.
+  - `dowel_holes` refuses a neck so thin that the bores would come within 1.5 mm of the
+    pegbox bottom (`neck_width_end` under about 54.8).
 
 ## Pegbox
 
@@ -104,8 +112,10 @@ Everything else is a fixed constant or a ratio; neither is a parameter.
   - Under the cap, the side holding the last hole has a small piece (arc R 1.74, centre
     0.22 below the cap bottom); the other side has a large one (R 14.49, 1.44 below).
 - **Reinforcement shaft** (M): Ø7.0 along Z at x 644.81, y 0, z 6 → 189 (blind at the
-  top), for the 7 1/8" length of 1/4" rod.
-- **Dowel holes** (M): 2 × Ø7.0 along +X from the back face, at y ±8.67, z 14.17,
+  top), for the 7 1/8" length of 1/4" rod. **I:** it grows with `pegbox_length`: 159.7
+  deep at 6 courses and 206.3 at 8, so about 6 3/16" and 8" of rod.
+- **Dowel holes** (M): 2 × Ø7.0 along +X from the back face, at y ±8.67, z 14.17
+  (`dowel_z`, shared with the neck),
   depth 17.0 (flat bottoms at x 647.81). Combined with the neck holes that
   is 38 for the 34.9 rod.
 
@@ -114,7 +124,7 @@ Everything else is a fixed constant or a ratio; neither is a parameter.
 1. Neck end face x 630.8 = pegbox back face x 630.81.
 2. Tongue top z 6 = pegbox bottom z 6.
 3. Pegbox front x 650.81 = tongue end x 650.8.
-4. Dowel holes coaxial (y ±8.67, z 14.17), Ø7, combined depth ≥ rod length + clearance.
+4. Dowel holes coaxial (y ±8.67, z `dowel_z`: 14.17 or lower), Ø7, combined depth ≥ rod length + clearance.
 5. The shaft and dowel holes don't intersect (shaft |y| ≤ 3.5, dowels |y| ≥ 5.17).
 
 Changing `neck_length` moves the pegbox along X. Since variants step 5 part 2 the

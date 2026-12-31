@@ -62,8 +62,12 @@ tested one at a time: combinations can still fail (the presets' own tests build 
   above, the rose falls off the top half.
 - **Braces** still sit close to the bowl wall and to each other: most y offsets fail
   at ±0.07–0.14 (±10–20 mm) and the tail and top braces at small X moves.
-- `nut_course_pitch` and most pegbox, peg-hole and bridge-end parameters pass their
-  whole ladder: the derived widths and pegbox length follow them.
+- `bridge_end_*` and most pegbox and peg-hole parameters pass their whole ladder: the
+  derived widths and pegbox length follow them.
+- **`nut_course_pitch` low is 8.208 (×0.9),** rerun 2026-12-31 after `dowel_holes` was
+  added. The neck gets thinner as it gets narrower, and below about 54.8 wide at the
+  pegbox it can't hold the dowels. Before that check the whole ladder passed, although
+  the dowel bores broke through the back of the neck.
 
 ## Table
 
@@ -75,7 +79,7 @@ every step passed.
 | `body_length` | 433.11 | 389.799 | 346.488: overlap BottomBrace3 BowlBottom 2.997; solids SoundboardBottom 2 | 649.665 | 866.22: solids SoundboardBottom 2 |
 | `string_length` | 596.32 | 357.792 | 298.16: solids SoundboardBottom 2 | 655.952 | 715.584: solids SoundboardBottom 2 |
 | `frets_to_body` | 7.71924 | 5.40346 | 4.63154: solids SoundboardBottom 2 | 15.4385 (end of ladder) | — |
-| `nut_course_pitch` | 9.12 | 4.56 (end of ladder) | — | 18.24 (end of ladder) | — |
+| `nut_course_pitch` | 9.12 | 8.208 | 7.296: rejected: the neck is 53.53 wide at the pegbox, too thin for the dowels | 18.24 (end of ladder) | — |
 | `bridge_course_pitch` | 14.1667 | 7.08335 (end of ladder) | — | 21.2501 | 28.3334: solids BowlTop 2 |
 | `neck_margin_heel` | 11.3352 | 5.66762 (end of ladder) | — | 22.6705 (end of ladder) | — |
 | `neck_margin_end` | 8.5954 | 6.01678 | 5.15724: rejected: slot 0 (y=27.88) has its outer wall at 28.38, within 0.5 of  | 17.1908 (end of ladder) | — |
