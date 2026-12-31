@@ -5,7 +5,7 @@ from one parametric FreeCAD model, in [`freecad/`](freecad/).
 
 | Folder | Preset | Strings | Smallest square bed | Build status |
 |---|---|---|---:|---|
-| [`7-course/`](7-course/) | R7 (**official OL-R1**) | 7 courses, 596 mm | 300 mm | Fusion original built, and has held string tension for months. FreeCAD version not printed yet. |
+| [`7-course/`](7-course/) | R7 (**official OL-R1**) | 7 courses, 596 mm | 300 mm | Experimental. One Fusion original built; it has held string tension for a few months. FreeCAD version not printed yet. |
 | [`7-course-slim/`](7-course-slim/) | R7-slim | 7 courses, 596 mm, narrower body | 275 mm | Not printed yet |
 | [`7-course-travel/`](7-course-travel/) | R7-travel | 7 courses, 550 mm | 275 mm, or 220 mm split | Full layout printed, not assembled yet. Split layout not printed yet. |
 | [`6-course-travel/`](6-course-travel/) | R6-travel | 6 courses, 550 mm | 275 mm, or 220 mm split | Not printed yet |
@@ -16,7 +16,8 @@ from one parametric FreeCAD model, in [`freecad/`](freecad/).
 OL-R1 was designed in Fusion 360, and the only lute built and strung so far was printed
 from those files. The plan is to make the FreeCAD model the main version. We expect it to
 behave much like the original, but no FreeCAD version has been strung yet. Until one has,
-**print the [Fusion original](7-course/original-fusion/) if you want the proven R7.**
+**print the [Fusion original](7-course/original-fusion/) for R7.** It is the only version
+strung so far, and it is still experimental.
 
 If you print one of the others, please tell us how it went.
 
