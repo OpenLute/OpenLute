@@ -84,6 +84,8 @@ The project may maintain a distinction between:
 * **Community designs and modifications** — designs created by contributors or other builders.
 * **Experimental designs** — ideas or prototypes that have not yet been validated.
 
+A design can be both official and experimental, as OL-R1 is now. Official means the project maintains it, not that it is finished or fully tested.
+
 A useful modification does not necessarily need to be incorporated into the official design to be a valuable contribution to the community.
 
 ## Design Changes

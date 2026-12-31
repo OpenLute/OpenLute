@@ -8,13 +8,16 @@
 
 | Version | Printed | Strung |
 |---|---|---|
-| [Fusion original](original-fusion/) | Yes | Yes, and it has held string tension for months |
+| [Fusion original](original-fusion/) | Yes | Yes, one lute. It has held string tension for a few months |
 | FreeCAD version (`cad/`, `printable/`) | Not yet | Not yet |
 
 **Recommended print for now: the [Fusion original](original-fusion/printable/).** The plan
 is to move to the FreeCAD version, which we expect to be similar. In CAD, its parts match
 the Fusion STLs to within about 0.25 mm, except for spots on the pegbox that differ by up
 to about 0.7 mm. That is a shape comparison, not a strength test.
+
+Both versions are experimental. The one Fusion lute hasn't deformed so far, with periodic
+tune-ups, but we don't know yet how it holds up long term.
 
 ## Files
 
