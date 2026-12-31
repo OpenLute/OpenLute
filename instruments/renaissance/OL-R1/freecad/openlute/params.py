@@ -71,7 +71,9 @@ NECK_ROWS = [
     ("dovetail_half_shoulder_neg", 20.19, "const", "-Y flank half-width at the shoulder"),
     ("dowel_radius", 3.5, "const", "1/4 in rod holes"),
     ("dowel_y", 8.67, "const", "dowel centre offset from centreline"),
-    ("dowel_z", 14.17, "const", "dowel centre height"),
+    ("dowel_max_z", 14.17, "const", "OL-R1's dowel centre height; never higher"),
+    ("dowel_back_drop", 7.8, "const",
+     "dowel centre at least this far below the neck back's crown at the end face"),
     ("neck_dowel_depth", 21.0, "const", "dowel hole depth into the neck"),
     ("neck_end_x", "=neck_heel_x + neck_length - pegbox_depth", "derived",
      "neck end face X (pegbox back)"),
@@ -89,6 +91,8 @@ NECK_ROWS = [
     ("neck_height_heel", "=neck_width_heel * neck_height_ratio_heel", "derived",
      "back height above neck_base_z"),
     ("neck_height_end", "=neck_width_end * neck_height_ratio_end", "derived", ""),
+    ("dowel_z", "=min(dowel_max_z, neck_height_end - dowel_back_drop)", "derived",
+     "dowel centre height; lower on a thin neck, so the bores stay inside its back"),
     ("neck_taper", "=(neck_half_heel - neck_half_end) / (neck_end_x - neck_heel_x)",
      "derived", "half-width lost per mm along X"),
     ("tongue_half_start", "=neck_half_end", "derived", "tongue bottom half-width at end face"),
@@ -475,7 +479,7 @@ def reference_values(rows=ROWS, overrides=None):
         if alias in overrides and kind != "derived":
             values[alias] = overrides[alias]
         elif kind == "derived":
-            values[alias] = eval(str(value)[1:], {"__builtins__": {}, "pow": pow, "max": max}, values)
+            values[alias] = eval(str(value)[1:], {"__builtins__": {}, "pow": pow, "max": max, "min": min}, values)
         else:
             values[alias] = value
     return values
@@ -517,6 +521,23 @@ def neck_expected(p):
         "top_z_end": p["neck_base_z"] + p["neck_width_end"] * p["neck_height_ratio_end"],
         "base_z": p["neck_base_z"],
     }
+
+
+# Plastic left under a dowel bore in the pegbox, where it runs closest to the tongue.
+DOWEL_MIN_FLOOR = 1.5
+
+
+def dowel_holes(p):
+    """[(y, z), ...] of the two neck-to-pegbox dowels; raises ValueError if the neck
+    is too thin to hold them: `dowel_z` drops with the neck's back, down towards the
+    pegbox's bottom face."""
+    floor = p["dowel_z"] - p["dowel_radius"] - p["tongue_top_z"]
+    if floor < DOWEL_MIN_FLOOR:
+        raise ValueError("the neck is %.2f wide at the pegbox, too thin for the dowels: "
+                         "they would be %.2f from the pegbox bottom, less than %.1f; "
+                         "check nut_course_pitch and neck_margin_end"
+                         % (p["neck_width_end"], floor, DOWEL_MIN_FLOOR))
+    return [(-p["dowel_y"], p["dowel_z"]), (p["dowel_y"], p["dowel_z"])]
 
 
 def peg_holes(p):

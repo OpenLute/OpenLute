@@ -20,8 +20,8 @@ from .braces import (build_bottom_brace1, build_bottom_brace2, build_bottom_brac
 from .fretboard import build_fretboard
 from .neck import build_neck
 from .nut import build_nut
-from .params import (ROWS, bridge_holes, nut_strings, peg_holes, reference_values,
-                     rose_span, soundboard_seam)
+from .params import (ROWS, bridge_holes, dowel_holes, nut_strings, peg_holes,
+                     reference_values, rose_span, soundboard_seam)
 from .pegbox import build_pegbox
 from .soundboard import (build_soundboard_bottom, build_soundboard_bottom_main,
                          build_soundboard_bottom_strip, build_soundboard_top,
@@ -94,6 +94,7 @@ def check_params(doc):
     sheet = doc.getObject("Params")
     p = {alias: float(sheet.get(sheet.getCellFromAlias(alias)))
          for alias, _, _, _ in ROWS}
+    dowel_holes(p)
     peg_holes(p)
     nut_strings(p)
     bridge_holes(p)

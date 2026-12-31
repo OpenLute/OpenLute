@@ -17,8 +17,13 @@ Not printed yet. Checked in CAD only. The extra course adds string tension.
 ## Building it
 
 There is no separate guide yet. The [7-course guide](../7-course/documentation/) covers the
-same construction, but its rod lengths and string set are for the 7-course lute and have
-not been checked for this one. OL-R1 7-course is the official design; this is a variant of it.
+same construction, but its long rod and string set are for the 7-course lute. The string set
+has not been checked for this one. OL-R1 7-course is the official design; this is a variant
+of it.
+
+The pegbox is longer here, so cut the long rod (the pegbox reinforcement shaft) to about
+**8 inches** instead of 7 1/8. The two 1 3/8-inch neck rods and the 1/4-inch rod diameter
+stay the same. These lengths come from the FreeCAD model and have not been tried on a print.
 
 A lute is under significant string tension: build and use it at your own risk. Build
 reports are welcome.
