@@ -68,6 +68,9 @@ tested one at a time: combinations can still fail (the presets' own tests build 
   added. The neck gets thinner as it gets narrower, and below about 54.8 wide at the
   pegbox it can't hold the dowels. Before that check the whole ladder passed, although
   the dowel bores broke through the back of the neck.
+- The eight parameters that set the neck's and the body's size were scanned again after
+  the body's end and the dovetail started to follow the neck's width. Only
+  `bridge_course_pitch` changed: ×2.0 used to split Bowl-Top in two at the neck.
 
 ## Table
 
@@ -80,7 +83,7 @@ every step passed.
 | `string_length` | 596.32 | 357.792 | 298.16: solids SoundboardBottom 2 | 655.952 | 715.584: solids SoundboardBottom 2 |
 | `frets_to_body` | 7.71924 | 5.40346 | 4.63154: solids SoundboardBottom 2 | 15.4385 (end of ladder) | — |
 | `nut_course_pitch` | 9.12 | 8.208 | 7.296: rejected: the neck is 53.53 wide at the pegbox, too thin for the dowels | 18.24 (end of ladder) | — |
-| `bridge_course_pitch` | 14.1667 | 7.08335 (end of ladder) | — | 21.2501 | 28.3334: solids BowlTop 2 |
+| `bridge_course_pitch` | 14.1667 | 7.08335 (end of ladder) | — | 28.3334 (end of ladder) | — |
 | `neck_margin_heel` | 11.3352 | 5.66762 (end of ladder) | — | 22.6705 (end of ladder) | — |
 | `neck_margin_end` | 8.5954 | 6.01678 | 5.15724: rejected: slot 0 (y=27.88) has its outer wall at 28.38, within 0.5 of  | 17.1908 (end of ladder) | — |
 | `pegbox_depth` | 20 | 10 (end of ladder) | — | 40 (end of ladder) | — |

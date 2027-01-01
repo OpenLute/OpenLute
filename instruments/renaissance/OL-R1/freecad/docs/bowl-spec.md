@@ -27,6 +27,18 @@ is not the part's; Bowl-Top's STEP volume is 341908.3.)
   not pass through the straight line and left BowlCurve unsolved (2026-11-13).
   Scaling the run with the length keeps the tip region an affine stretch, so the
   arc's bend never changes sign.
+- **The end follows a wide neck:** `body_end_widen` (`soundboard-spec.md`) moves the
+  outline's end and `bowl_tip_r` out together. Before, a neck wider than the body's end
+  ate into the bowl. Thinnest plastic around the neck, 5 mm behind the body's end:
+
+  | lute | before | now |
+  |---|---|---|
+  | OL-R1 | 6.5 | 6.5 |
+  | R7-travel | 3.5 | 6.4 |
+  | R8 | 3.5 | 6.7 |
+  | 8 courses on the travel body | 0.4 | 6.6 |
+
+  Checked in CAD only; `tests/test_presets_build.py` keeps it above 6.
 - **Neck socket: a prism for the dovetail, the Neck body for the passage** (decided
   2026-11-02, see "Neck socket"). The reference socket is a flat-roofed prism in the
   dovetail zone, not the neck's rounded heel; a plain Cut with our Neck leaves ~5000

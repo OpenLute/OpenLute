@@ -7,6 +7,7 @@ test) and runs the whole-instrument checks. Checked first on real builds
 allowance is 2.5, see openlute/checks.py). Every printed part also fits the
 default bed (variants plan step 7).
 """
+import math
 import unittest
 
 from openlute import fc  # noqa: F401  # puts FreeCAD on the import path
@@ -40,6 +41,18 @@ def dowel_wall_missing(doc, p, part, wall):
     return missing
 
 
+def bowl_around_neck(doc, p, back):
+    """Thinnest plastic (mm) in Bowl-Top around the neck, `back` mm behind the body's
+    end: measured square to the X axis, every 5 degrees from side to side."""
+    x, top = p["soundboard_end_x"] - back, doc.getObject("BowlTop").Shape
+    lengths = []
+    for deg in range(10, 171, 5):
+        out = App.Vector(0, math.cos(math.radians(deg)), math.sin(math.radians(deg)))
+        a = App.Vector(x, 0, 1.0)
+        lengths.append(top.common(Part.makeLine(a, a + out * 150)).Length)
+    return min(lengths)
+
+
 class PresetBuildTest(unittest.TestCase):
     def test_every_preset_builds_clean(self):
         names = [n for n in preset_names() if n != "R7"]
@@ -54,8 +67,27 @@ class PresetBuildTest(unittest.TestCase):
                     p = reference_values(overrides=resolve(name))
                     self.assertLess(dowel_wall_missing(doc, p, "Neck", 2.0), 0.01)
                     self.assertLess(dowel_wall_missing(doc, p, "Pegbox", 1.5), 0.01)
+                    # OL-R1 has 6.5 around the passage and 8.9 behind the socket
+                    self.assertGreater(bowl_around_neck(doc, p, 5.0), 6.0)
+                    self.assertGreater(bowl_around_neck(doc, p, 20.5), 5.5)
                 finally:
                     App.closeDocument(doc.Name)
+
+    def test_widest_neck_on_a_short_body(self):
+        """8 courses, wide spacing and the travel body: the neck is 14 mm per side
+        wider than the plain outline's end."""
+        overrides = resolve("R7-travel", {"courses": 8, "nut_course_pitch": 10.5,
+                                          "bridge_course_pitch": 16.0})
+        doc = build(overrides, name="WideNeck")
+        try:
+            self.assertEqual(recompute_failures(doc), [])
+            self.assertEqual(structural_problems(doc), [])
+            p = reference_values(overrides=overrides)
+            self.assertGreater(p["body_end_widen"], 13.0)
+            self.assertGreater(bowl_around_neck(doc, p, 5.0), 6.0)
+            self.assertGreater(bowl_around_neck(doc, p, 20.5), 4.0)
+        finally:
+            App.closeDocument(doc.Name)
 
 
 if __name__ == "__main__":

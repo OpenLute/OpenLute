@@ -51,7 +51,7 @@ def _tip_arc(sk, spline, v):
     exact angle parameters (a 3-point arc can come out the major arc). Which arc
     end lands on which vertex isn't guaranteed, so the tip vertex index is
     checked, not assumed."""
-    end_x, half = v["soundboard_end_x"], v["soundboard_half"]
+    end_x = v["soundboard_end_x"]
     tip_x, tip_r = end_x + v["bowl_tip_run"], v["bowl_tip_r"]
     curve = sk.Geometry[spline]
     S = curve.value(curve.LastParameter)
@@ -89,7 +89,7 @@ def _bowl_curve(doc, v):
     body = (doc.getObject("BowlEnvelope")
             or doc.addObject("PartDesign::Body", "BowlEnvelope"))
     sk = _sketch(body, "BowlCurve", "XY_Plane")
-    spline = _outline_side(sk, 1, "p", v["soundboard_end_x"], v["soundboard_half"])
+    spline = _outline_side(sk, 1, "p", v)
     _tip_arc(sk, spline, v)
     sk.Visibility = False
     off = doc.addObject("Part::Offset2D", "BowlWall2D")
@@ -121,9 +121,9 @@ def _offset2d(doc, name, value_expr):
 def _closed_profile(sk, v):
     """Closed envelope profile (XY sketch): the same outline side + tip arc, a line
     from the tip down to the axis, and the axis line back to the tail."""
-    end_x, half = v["soundboard_end_x"], v["soundboard_half"]
+    end_x = v["soundboard_end_x"]
     tip_x, tip_r = end_x + v["bowl_tip_run"], v["bowl_tip_r"]
-    spline = _outline_side(sk, 1, "p", end_x, half)
+    spline = _outline_side(sk, 1, "p", v)
     arc, tip_v = _tip_arc(sk, spline, v)
     C = Sketcher.Constraint
     l1 = sk.addGeometry(Part.LineSegment(V(tip_x, tip_r, 0), V(tip_x, 0.0, 0)))

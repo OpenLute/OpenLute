@@ -8,6 +8,7 @@ import unittest
 import numpy as np
 
 from openlute.outline import OUTLINE_POLES, bspline_point, reference_outline
+from openlute.params import reference_values
 
 TOOL = os.path.join(os.path.dirname(__file__), os.pardir, "tools",
                     "fit_outline.py")
@@ -57,6 +58,27 @@ class ReferenceOutline(unittest.TestCase):
         unit = reference_outline(1.0, 1.0)
         scaled = reference_outline(433.11, 145.8)
         self.assertTrue(np.allclose(scaled, unit * np.array([433.11, 145.8])))
+
+    def test_widened_end(self):
+        """`widen` moves the end out and keeps its slope and the rest of the body."""
+        plain = reference_outline(433.11, 145.8)
+        wide = reference_outline(433.11, 145.8, widen=6.0)
+        slope = lambda p: (p[-1, 1] - p[-2, 1]) / (p[-1, 0] - p[-2, 0])
+        self.assertTrue(np.allclose(plain[:, 0], wide[:, 0]))
+        shift = wide[:, 1] - plain[:, 1]
+        self.assertAlmostEqual(shift[-1], 6.0, delta=1e-9)
+        self.assertAlmostEqual(slope(wide), slope(plain), delta=2e-3)
+        self.assertGreaterEqual(np.diff(shift).min(), -1e-9)  # grows towards the neck
+        self.assertLess(shift[plain[:, 0] < 200.0].max(), 0.1)
+        self.assertLess(np.diff(wide[plain[:, 0] > 200.0, 1]).max(), 0)  # no bulge
+
+    def test_end_ratio_matches_params(self):
+        """params.py repeats the last pole's ratio in `body_end_widen`."""
+        p = reference_values(overrides={"courses": 8})
+        neck = p["neck_half_heel"] - p["neck_taper"] * (p["body_length"] - p["neck_heel_x"])
+        end = reference_outline(p["soundboard_end_x"], p["soundboard_half"],
+                                widen=p["body_end_widen"])[-1, 1]
+        self.assertAlmostEqual(end, neck + p["body_end_lip"], delta=1e-9)
 
 
 class ArcChain(unittest.TestCase):

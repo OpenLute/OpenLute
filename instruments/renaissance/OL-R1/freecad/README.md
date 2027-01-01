@@ -13,9 +13,9 @@ by scripts and checked against the original STLs within stated tolerances
 **The plan is to make the FreeCAD model the main version, but the Fusion original is
 still the recommended R7 print.** It is the only version that has been built and strung:
 one lute, which has held string tension for a few months and is still experimental. From
-the FreeCAD model, only the full layout of R7-travel has been printed, and it is not
-assembled yet. The split layout has never been printed, and its seams are untested under
-string tension.
+the FreeCAD model, only the full layout of R7-travel has been printed, before the neck
+joint changed in January 2027, and it is not assembled yet. The split layout has never
+been printed, and its seams are untested under string tension.
 
 The finished files for each lute (FreeCAD model, STLs, pictures, build status) are in
 the configuration folders beside this one, listed in [`../README.md`](../README.md).

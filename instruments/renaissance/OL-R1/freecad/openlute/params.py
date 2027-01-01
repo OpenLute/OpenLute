@@ -65,10 +65,6 @@ NECK_ROWS = [
     ("dovetail_length", 15.88, "const", "heel face to the dovetail shoulder, on the centreline"),
     ("dovetail_shoulder_radius", 935.0, "const",
      "shoulder is an arc in plan, centred on the centreline beyond the shoulder"),
-    ("dovetail_half_heel", 37.93, "const", "dovetail flank half-width at the heel face"),
-    # The reference dovetail is asymmetric: the -Y flank ends 1.75 further out.
-    ("dovetail_half_shoulder_pos", 18.44, "const", "+Y flank half-width at the shoulder"),
-    ("dovetail_half_shoulder_neg", 20.19, "const", "-Y flank half-width at the shoulder"),
     ("dowel_radius", 3.5, "const", "1/4 in rod holes"),
     ("dowel_y", 8.67, "const", "dowel centre offset from centreline"),
     ("dowel_max_z", 14.17, "const", "OL-R1's dowel centre height; never higher"),
@@ -87,6 +83,15 @@ NECK_ROWS = [
      " * (neck_end_x - string_bridge_x) / string_length + neck_margin_end",
      "derived", "envelope width at the pegbox end face"),
     ("neck_half_heel", "=neck_width_heel / 2", "derived", ""),
+    # The dovetail keeps OL-R1's proportions to the neck, so a narrow neck keeps its
+    # grip and a wide one gets more.
+    ("dovetail_half_heel", "=neck_width_heel * 37.93 / 78.01", "derived",
+     "dovetail flank half-width at the heel face (37.93 at the reference)"),
+    # The reference dovetail is asymmetric: the -Y flank ends 1.75 further out.
+    ("dovetail_half_shoulder_pos", "=neck_width_heel * 18.44 / 78.01", "derived",
+     "+Y flank half-width at the shoulder (18.44 at the reference)"),
+    ("dovetail_half_shoulder_neg", "=neck_width_heel * 20.19 / 78.01", "derived",
+     "-Y flank half-width at the shoulder (20.19 at the reference)"),
     ("neck_half_end", "=neck_width_end / 2", "derived", ""),
     ("neck_height_heel", "=neck_width_heel * neck_height_ratio_heel", "derived",
      "back height above neck_base_z"),
@@ -205,6 +210,14 @@ SOUNDBOARD_ROWS = [
     ("soundboard_thickness", 2.5, "const", ""),
     ("soundboard_end_x", "=fretboard_start_x", "derived", "straight end under the fingerboard"),
     ("soundboard_half", "=body_width / 2", "derived", ""),
+    # OL-R1's neck is as wide as the body's end. The end widens with a wider neck, so
+    # the bowl keeps its wall around the neck; it never gets narrower than its share
+    # of body_width.
+    ("body_end_lip", 0.09, "const", "body end at least this far outside the neck, per side"),
+    ("body_end_widen",
+     "=max(0, neck_half_heel - neck_taper * neck_heel_inset + body_end_lip"
+     " - soundboard_half * 0.263649)", "derived",
+     "widens the outline's end per side (openlute/outline.py); 0 at the reference"),
     ("soundboard_face_z", "=-soundboard_thickness", "derived",
      "playing face; the bridge stands on it"),
     ("bridge_pair_gap", 5.0, "param", "hole to hole within a course"),
@@ -326,8 +339,8 @@ BOWL_ROWS = [
     ("bowl_tip_run", "=body_length * 9.66 / 433.11", "derived",
      "soundboard end to the bowl tip, along X (9.66 at the reference); scales with "
      "body_length so the tip arc never straightens (see docs/bowl-spec.md)"),
-    ("bowl_tip_r", "=soundboard_half * 0.198354", "derived",
-     "radius at the bowl tip (28.92 at the reference); scales with the outline's end"),
+    ("bowl_tip_r", "=soundboard_half * 0.198354 + body_end_widen", "derived",
+     "radius at the bowl tip (28.92 at the reference); follows the outline's end"),
     # Bowl-Top's solid end block follows the body end. The bowl split keeps a fixed
     # gap ahead of the soundboard split, deliberately not a fraction: the step 1
     # scan (docs/param-limits.md) shows the bowl halves collide when the gap is

@@ -15,17 +15,21 @@ OUTLINE_POLES = [(0.0, 0.0), (0.0, 0.041763), (0.011685, 0.519609),
 OUTLINE_KNOTS = [0, 0.089443, 0.252982, 0.464758, 0.715542, 1]
 OUTLINE_MULTS = [4, 1, 1, 1, 1, 4]
 
+# The last two poles move out together by `body_end_widen` (mm) where the neck is wider
+# than the body's end: the end keeps its slope, and the outline behind the last two
+# spline spans stays as it is.
+OUTLINE_END_POLES = (6, 7)
+
 DEGREE = 3
 # The knot vector with multiplicities expanded: 8 poles, degree 3, 12 knots.
 OUTLINE_KNOT_VECTOR = [k for k, m in zip(OUTLINE_KNOTS, OUTLINE_MULTS)
                        for _ in range(m)]
 
 
-def bspline_point(u):
+def bspline_point(u, poles=OUTLINE_POLES):
     """Point on the clamped cubic B-spline in ratio space at parameter u in 0..1,
     by de Boor's algorithm. (x, y) are ratios of end_x and half."""
     knots = OUTLINE_KNOT_VECTOR
-    poles = OUTLINE_POLES
     if u <= knots[DEGREE]:            # clamped at the start
         return (float(poles[0][0]), float(poles[0][1]))
     if u >= knots[-DEGREE - 1]:       # clamped at the end
@@ -44,9 +48,11 @@ def bspline_point(u):
     return (float(d[DEGREE][0]), float(d[DEGREE][1]))
 
 
-def reference_outline(end_x, half, n=2001):
+def reference_outline(end_x, half, n=2001, widen=0.0):
     """The outline as an (n, 2) array of (x, y) mm points: u evenly spaced in
     0..1, scaled by end_x and half. One side only, tail tip (0, 0) to (end_x,
-    half * OUTLINE_POLES[-1][1])."""
-    pts = np.array([bspline_point(u) for u in np.linspace(0.0, 1.0, n)])
+    half * OUTLINE_POLES[-1][1] + widen), with `widen` the `body_end_widen` in mm."""
+    poles = [(x, y + widen / half if i in OUTLINE_END_POLES else y)
+             for i, (x, y) in enumerate(OUTLINE_POLES)]
+    pts = np.array([bspline_point(u, poles) for u in np.linspace(0.0, 1.0, n)])
     return pts * np.array([end_x, half])

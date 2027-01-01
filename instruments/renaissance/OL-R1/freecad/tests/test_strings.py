@@ -105,6 +105,26 @@ class WidthsTest(unittest.TestCase):
                 self.assertAlmostEqual(p["bridge_length"] - 100.0, n * 14.1667, delta=1e-9)
                 self.assertAlmostEqual(p["bridge_y"], -0.378, delta=1e-9)
 
+    def test_dovetail_keeps_its_share_of_the_neck(self):
+        for courses, scale in ((7, 1.0), (6, None), (8, None)):
+            with self.subTest(courses=courses):
+                p = reference_values(overrides={"courses": courses})
+                scale = scale or p["neck_width_heel"] / 78.01
+                for alias, ref in (("dovetail_half_heel", 37.93),
+                                   ("dovetail_half_shoulder_pos", 18.44),
+                                   ("dovetail_half_shoulder_neg", 20.19)):
+                    self.assertAlmostEqual(p[alias], ref * scale, delta=1e-9, msg=alias)
+                self.assertLess(p["dovetail_half_heel"], p["neck_half_heel"])
+
+    def test_body_end_follows_only_a_wider_neck(self):
+        for overrides, want in (({}, 0.0), ({"courses": 6}, 0.0), ({"courses": 8}, 5.47),
+                                ({"body_width": 267.0}, 3.24)):
+            with self.subTest(**overrides):
+                p = reference_values(overrides=overrides)
+                self.assertAlmostEqual(p["body_end_widen"], want, delta=0.01)
+                self.assertAlmostEqual(p["bowl_tip_r"], p["soundboard_half"] * 0.198354
+                                       + p["body_end_widen"], delta=1e-9)
+
     def test_pegbox_floor(self):
         self.assertAlmostEqual(reference_values(overrides={"courses": 6})["pegbox_width"],
                                56.72, delta=1e-9)

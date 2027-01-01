@@ -67,9 +67,10 @@ Everything else is a fixed constant or a ratio; neither is a parameter.
   - The shoulder is not flat. It is an arc in plan, R 935, centred on the centreline
     beyond it, with its vertex at x 428.08 (`dovetail_length` 15.88). The flank
     corners sit at x 428.27, and the outer edge at about x 428.86.
-  - **I:** fixed size, positioned from the heel face. If `neck_width_heel` drops below
-    2 × 37.93 = 75.9, the dovetail no longer cuts at the heel face (the sweep at −10%
-    shows this). That is only a concern once the body joint is modelled.
+  - **I:** positioned from the heel face, 15.88 long. The flank half-widths keep their
+    ratio to `neck_width_heel` (37.93, 18.44 and 20.19 at 78.01). They used to be fixed:
+    a neck under 2 × 37.93 = 75.9 wide lost part of its flanks (the 6-course neck, 67.0
+    wide, kept 77%), and a wide neck gained nothing.
 - **End face** (M), x 630.8: flat. The pegbox back butts against it from z 6 up to the
   neck back.
 - **Tongue plate** (~), x 630.8 → 650.8, z 0.4 → 6.
