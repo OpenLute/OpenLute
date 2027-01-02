@@ -31,13 +31,25 @@ def outline_half_width(e, x_lo, x_hi):
 
     The fitted spline peaks just under soundboard_half (y ratio 0.99923), and the
     top half's widest point is its joint edge, so neither half spans ±half exactly.
+    The last two poles move out by `e["widen"]`, where the neck is wider than the end.
     """
+    poles = [(x * e["end_x"], y * e["half"]) for x, y in OUTLINE_POLES]
+    poles[-2:] = [(x, y + e["widen"]) for x, y in poles[-2:]]
     curve = Part.BSplineCurve()
-    curve.buildFromPolesMultsKnots([V(x * e["end_x"], y * e["half"], 0)
-                                    for x, y in OUTLINE_POLES],
+    curve.buildFromPolesMultsKnots([V(x, y, 0) for x, y in poles],
                                    OUTLINE_MULTS, OUTLINE_KNOTS, False, 3)
     box = Part.makeBox(x_hi - x_lo, 2 * e["half"], 1, V(x_lo, 0, -0.5))
     return Part.Edge(curve).common(box).optimalBoundingBox().YMax
+
+
+def expected_outline(p):
+    """`soundboard_expected` plus `widen`, computed by hand (not from the sheet): how
+    far the neck's half-width at the body's end, plus a 0.09 lip, passes the end's."""
+    e = soundboard_expected(p)
+    t = (e["end_x"] - p["neck_heel_x"]) / (p["neck_end_x"] - p["neck_heel_x"])
+    neck = ((1 - t) * p["neck_width_heel"] + t * p["neck_width_end"]) / 2
+    e["widen"] = max(0.0, neck + 0.09 - OUTLINE_POLES[-1][1] * e["half"])
+    return e
 
 
 def hole_centres(shape, radius=0.9):
@@ -91,7 +103,7 @@ class SoundboardHalves(unittest.TestCase):
 
     def test_bbox(self):
         v = reference_values()
-        e = soundboard_expected(v)
+        e = expected_outline(v)
         # the bass end's round drops the bridge's highest corner: its top peaks
         # where the round ends, one end radius in along the slope (to 1e-3)
         z_bridge = (v["soundboard_face_z"] - v["bridge_height_bass"]
@@ -111,7 +123,7 @@ class SoundboardHalves(unittest.TestCase):
 
     def test_half_widths(self):
         # Regression: the spec once expected both halves to span ±soundboard_half.
-        e = soundboard_expected(reference_values())
+        e = expected_outline(reference_values())
         self.assertAlmostEqual(outline_half_width(e, 0, e["split_x"]), 145.688, delta=0.01)
         self.assertAlmostEqual(outline_half_width(e, e["split_x"], e["end_x"]), 144.40,
                                delta=0.01)
@@ -137,7 +149,7 @@ class SoundboardHalves(unittest.TestCase):
                 ov = {alias: v[alias] * k}
                 try:
                     set_params(self.doc, ov)
-                    e = soundboard_expected(reference_values(overrides=ov))
+                    e = expected_outline(reference_values(overrides=ov))
                     bottom, top, neck, fret = (self.doc.getObject(n).Shape for n in names)
                     for shape, x_lo, x_hi in ((bottom, 0, e["split_x"]),
                                               (top, e["split_x"], e["end_x"])):

@@ -32,6 +32,11 @@ sections. Frame and status letters as in `neck-pegbox-spec.md`. Scope decisions
 
     Knots 0, 0.089443, 0.252982, 0.464758, 0.715542, 1, with end multiplicity 4
     (inner knots at (i/5)^1.5, packed toward the tip).
+  - **I:** OL-R1's neck is as wide as the outline's end (38.34 and 38.44 per side). Where
+    a neck is wider than that, poles 6 and 7 move out together by `body_end_widen`, so
+    the end is `body_end_lip` (0.09) outside the neck. The end keeps its slope and the
+    change fades out towards the split (0.3 just ahead of it with 8 courses on the travel
+    body). It is 0 for OL-R1 and for narrower necks. The bowl uses the same outline.
   - Poles 0 and 1 lie on x = 0, so the two sides meet at the tip with a common vertical
     tangent.
 - **Rose**: 52 cutouts inside a circle about centre (260, 0), R 42.39 (`rose_x` 260.0,

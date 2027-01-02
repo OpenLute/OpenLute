@@ -15,6 +15,11 @@ Not printed yet. Checked in CAD only.
   275 × 275 mm.
 - [`cad/`](cad/): the FreeCAD model
 
+## Older prints
+
+The joint between the neck and the body changed in January 2027. Don't combine neck, bowl or
+soundboard parts from older files with the ones here.
+
 ## Building it
 
 There is no separate guide yet. The [7-course guide](../7-course/documentation/) covers the

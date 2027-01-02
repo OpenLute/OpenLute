@@ -43,15 +43,19 @@ from .params import bridge_holes, rose_span
 ROSE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rose.json")
 from .sketch import ORIGIN, V, dim as _dim, sketch as _sketch
 
-from .outline import OUTLINE_KNOTS, OUTLINE_MULTS, OUTLINE_POLES
+from .outline import (OUTLINE_END_POLES, OUTLINE_KNOTS, OUTLINE_MULTS,
+                      OUTLINE_POLES)
 
 
-def _outline_side(sk, y_sign, tag, end_x, half):
+def _outline_side(sk, y_sign, tag, v):
     """One outline side: clamped cubic B-spline with its pole centres exposed and
     bound to `Params` (like the neck's back profile). Returns the spline's index."""
+    end_x, half = v["soundboard_end_x"], v["soundboard_half"]
+    ys = [y * half + (v["body_end_widen"] if i in OUTLINE_END_POLES else 0.0)
+          for i, (_, y) in enumerate(OUTLINE_POLES)]
     curve = Part.BSplineCurve()
-    curve.buildFromPolesMultsKnots([V(x * end_x, y_sign * y * half, 0)
-                                    for x, y in OUTLINE_POLES],
+    curve.buildFromPolesMultsKnots([V(x * end_x, y_sign * y, 0)
+                                    for (x, _), y in zip(OUTLINE_POLES, ys)],
                                    OUTLINE_MULTS, OUTLINE_KNOTS, False, 3)
     spline = sk.addGeometry(curve)
     sk.exposeInternalGeometry(spline)
@@ -62,18 +66,20 @@ def _outline_side(sk, y_sign, tag, end_x, half):
     for i, (c, (x, y)) in enumerate(zip(circles, OUTLINE_POLES)):
         _dim(sk, C("DistanceX", *ORIGIN, c, 3, x * end_x),
              "%s_%sp%dx" % (sk.Name, tag, i), "Params.soundboard_end_x * %r" % x)
-        _dim(sk, C("DistanceY", *ORIGIN, c, 3, y_sign * y * half),
-             "%s_%sp%dy" % (sk.Name, tag, i), "Params.soundboard_half * %r" % (y_sign * y))
+        _dim(sk, C("DistanceY", *ORIGIN, c, 3, y_sign * ys[i]),
+             "%s_%sp%dy" % (sk.Name, tag, i), "Params.soundboard_half * %r%s"
+             % (y_sign * y, (" + " if y_sign > 0 else " - ") + "Params.body_end_widen"
+                if i in OUTLINE_END_POLES else ""))
     return spline
 
 
 def _outline(sk, v):
     """Closed soundboard outline (XY sketch): both spline sides start at the tip
     (0, 0); a line joins their far ends at x = soundboard_end_x."""
-    end_x, half = v["soundboard_end_x"], v["soundboard_half"]
-    s_p = _outline_side(sk, 1, "p", end_x, half)
-    s_n = _outline_side(sk, -1, "n", end_x, half)
-    y_end = OUTLINE_POLES[-1][1] * half
+    end_x = v["soundboard_end_x"]
+    s_p = _outline_side(sk, 1, "p", v)
+    s_n = _outline_side(sk, -1, "n", v)
+    y_end = OUTLINE_POLES[-1][1] * v["soundboard_half"] + v["body_end_widen"]
     line = sk.addGeometry(Part.LineSegment(V(end_x, y_end, 0), V(end_x, -y_end, 0)))
     C = Sketcher.Constraint
     sk.addConstraint(C("Coincident", line, 1, s_p, 2))

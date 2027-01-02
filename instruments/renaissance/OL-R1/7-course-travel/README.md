@@ -6,8 +6,9 @@ Preset R7-travel: a smaller lute with 7 courses, 550 mm string length and a 269 
 
 ## Status: experimental
 
-The full layout has been printed and is not assembled yet, so it has not been strung. The
-split layout has not been printed.
+The full layout has been printed once, before the joint between the neck and the body
+changed in January 2027. That print is not assembled yet, so it has not been strung. The
+current files and the split layout have not been printed.
 
 ## Files
 
@@ -32,6 +33,11 @@ This is what to expect:
 
 It adds glued seams that the full layout doesn't have. How they hold up under string tension
 is untested, so if your bed is big enough, print the full layout.
+
+## Older prints
+
+The joint between the neck and the body changed in January 2027. Don't combine neck, bowl or
+soundboard parts from older files with the ones here.
 
 ## Building it
 

@@ -32,6 +32,11 @@ This is what to expect:
 It adds glued seams that the full layout doesn't have. How they hold up under string tension
 is untested, so if your bed is big enough, print the full layout.
 
+## Older prints
+
+The joint between the neck and the body changed in January 2027. Don't combine neck, bowl or
+soundboard parts from older files with the ones here.
+
 ## Building it
 
 There is no separate guide yet. The [7-course guide](../7-course/documentation/) covers the
