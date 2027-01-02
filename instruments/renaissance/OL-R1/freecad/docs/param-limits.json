@@ -7,9 +7,9 @@
       "reason": "overlap BottomBrace3 BowlBottom 2.997; solids SoundboardBottom 2"
     },
     "up": {
-      "last_ok": 649.665,
-      "first_fail": 866.22,
-      "reason": "solids SoundboardBottom 2"
+      "last_ok": 563.043,
+      "first_fail": 649.665,
+      "reason": "rejected: the bowl would be about 2.7 thick behind the neck's dovetail, less than 4.0: the neck, 78.0 wide at the body, is too wide for this body; check body_width, body_length and bridge_course_pitch"
     }
   },
   "string_length": {
@@ -59,9 +59,9 @@
       "reason": null
     },
     "up": {
-      "last_ok": 28.3334,
-      "first_fail": null,
-      "reason": null
+      "last_ok": 21.25005,
+      "first_fail": 28.3334,
+      "reason": "rejected: the bowl would be about 2.6 thick behind the neck's dovetail, less than 4.0: the neck, 111.6 wide at the body, is too wide for this body; check body_width, body_length and bridge_course_pitch"
     }
   },
   "neck_margin_heel": {
@@ -199,7 +199,7 @@
     "down": {
       "last_ok": 233.28000000000003,
       "first_fail": 204.12,
-      "reason": "rejected: recompute failed: Inlay"
+      "reason": "rejected: the bowl would be about 2.7 thick behind the neck's dovetail, less than 4.0: the neck, 78.0 wide at the body, is too wide for this body; check body_width, body_length and bridge_course_pitch"
     },
     "up": {
       "last_ok": 437.40000000000003,

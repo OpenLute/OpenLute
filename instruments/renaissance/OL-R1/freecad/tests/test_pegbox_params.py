@@ -2,7 +2,7 @@
 import unittest
 
 from openlute import document  # imports FreeCAD via openlute.fc
-from openlute.params import (dowel_holes, param_names, peg_holes, pegbox_expected,
+from openlute.params import (bowl_behind_neck, dowel_holes, param_names, peg_holes, pegbox_expected,
                              reference_values, strings_for)
 from openlute.presets import resolve, validate
 
@@ -57,6 +57,37 @@ class TestDowelHoles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "too thin for the dowels"):
             dowel_holes(reference_values(overrides=thin))
         self.assertIn("too thin for the dowels", " ".join(validate(thin, limits={})))
+
+
+class TestBowlBehindNeck(unittest.TestCase):
+    def test_every_preset_passes(self):
+        for name in ("R7", "R8", "R7-slim", "R6-travel", "R7-travel"):
+            with self.subTest(preset=name):
+                p = reference_values(overrides=resolve(name))
+                self.assertGreater(bowl_behind_neck(p), 6.0)
+
+    def test_matches_measured_builds(self):
+        """Measured in FreeCAD as the thinnest of `bowl_around_neck`
+        (tests/test_presets_build.py) 16.75 to 18.75 behind the body's end."""
+        for overrides, measured in (
+                ({}, 7.68),
+                ({"body_width": 240}, 4.81),
+                ({"body_width": 233.28}, 4.42),
+                ({"body_length": 563.04}, 4.36),
+                ({"bridge_course_pitch": 21.25}, 5.18),
+                ({"courses": 8, "body_length": 500, "body_width": 330}, 6.41)):
+            with self.subTest(overrides=overrides):
+                p = reference_values(overrides=overrides)
+                self.assertAlmostEqual(bowl_behind_neck(p), measured, delta=0.2)
+
+    def test_wide_neck_in_a_narrow_body_is_refused(self):
+        # 1.9 when built: FreeCAD finds nothing broken or overlapping
+        thin = {"courses": 8, "nut_course_pitch": 10.5, "bridge_course_pitch": 16.0,
+                "body_width": 240}
+        with self.assertRaisesRegex(ValueError, "behind the neck's dovetail"):
+            bowl_behind_neck(reference_values(overrides=thin))
+        self.assertIn("behind the neck's dovetail", " ".join(validate(thin, limits={})))
+        self.assertEqual(validate(dict(thin, body_width=291.6)), [])
 
 
 class TestPegboxExpected(unittest.TestCase):

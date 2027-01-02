@@ -16,7 +16,7 @@ import Part
 
 from openlute.checks import structural_problems
 from openlute.document import PRINTED_PARTS, build, recompute_failures, shape_triangles
-from openlute.params import dowel_holes, reference_values
+from openlute.params import bowl_behind_neck, dowel_holes, reference_values
 from openlute.presets import preset_names, resolve
 from openlute.printability import bed_problems
 
@@ -53,6 +53,12 @@ def bowl_around_neck(doc, p, back):
     return min(lengths)
 
 
+def thinnest_behind_neck(doc, p):
+    """The thinnest the bowl gets behind the dovetail (mm); `bowl_behind_neck` estimates
+    it without a build."""
+    return min(bowl_around_neck(doc, p, 16.75 + i * 0.5) for i in range(5))
+
+
 class PresetBuildTest(unittest.TestCase):
     def test_every_preset_builds_clean(self):
         names = [n for n in preset_names() if n != "R7"]
@@ -70,6 +76,8 @@ class PresetBuildTest(unittest.TestCase):
                     # OL-R1 has 6.5 around the passage and 8.9 behind the socket
                     self.assertGreater(bowl_around_neck(doc, p, 5.0), 6.0)
                     self.assertGreater(bowl_around_neck(doc, p, 20.5), 5.5)
+                    self.assertAlmostEqual(thinnest_behind_neck(doc, p),
+                                           bowl_behind_neck(p), delta=0.3)
                 finally:
                     App.closeDocument(doc.Name)
 
@@ -86,6 +94,8 @@ class PresetBuildTest(unittest.TestCase):
             self.assertGreater(p["body_end_widen"], 13.0)
             self.assertGreater(bowl_around_neck(doc, p, 5.0), 6.0)
             self.assertGreater(bowl_around_neck(doc, p, 20.5), 4.0)
+            self.assertAlmostEqual(thinnest_behind_neck(doc, p), bowl_behind_neck(p),
+                                   delta=0.3)
         finally:
             App.closeDocument(doc.Name)
 

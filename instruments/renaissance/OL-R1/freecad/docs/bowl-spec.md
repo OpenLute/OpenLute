@@ -39,6 +39,21 @@ is not the part's; Bowl-Top's STEP volume is 341908.3.)
   | 8 courses on the travel body | 0.4 | 6.6 |
 
   Checked in CAD only; `tests/test_presets_build.py` keeps it above 6.
+- **A neck too wide for the body is refused:** behind the dovetail (17 to 18 mm behind
+  the body's end) the bowl gets thin when a wide neck meets a narrow or a long body, and
+  `body_end_widen` doesn't reach that far. Nothing breaks or overlaps, so
+  `structural_problems` misses it. `bowl_behind_neck` in `params.py` estimates the
+  thickness there as the outline's half width 17.25 behind the end, less 1.175 x
+  `neck_half_heel`, and refuses less than 4.0. The bowl's plain wall, measured the same
+  way (square to the X axis), is about 3.6. The estimate is within 0.2 of 38 builds:
+
+  | lute | built | estimate |
+  |---|---|---|
+  | OL-R1 | 7.7 | 7.5 |
+  | `body_width` 240 | 4.8 | 4.6 |
+  | `body_length` 563 | 4.4 | 4.2 |
+  | `bridge_course_pitch` 28.3 | 2.6 | 2.6 (refused) |
+  | 8 courses, 10.5 and 16 spacing, 450 x 240 body | 1.9 | 1.9 (refused) |
 - **Neck socket: a prism for the dovetail, the Neck body for the passage** (decided
   2026-11-02, see "Neck socket"). The reference socket is a flat-roofed prism in the
   dovetail zone, not the neck's rounded heel; a plain Cut with our Neck leaves ~5000
