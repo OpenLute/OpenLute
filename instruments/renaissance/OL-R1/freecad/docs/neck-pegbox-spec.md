@@ -88,6 +88,7 @@ Everything else is a fixed constant or a ratio; neither is a parameter.
     z 11.06 with at least 2.5 mm of neck around them.
   - `dowel_holes` refuses a neck so thin that the bores would come within 1.5 mm of the
     pegbox bottom (`neck_width_end` under about 54.8).
+  - `bowl_behind_neck` refuses a neck too wide for the body (`docs/bowl-spec.md`).
 
 ## Pegbox
 

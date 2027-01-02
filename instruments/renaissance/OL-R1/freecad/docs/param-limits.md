@@ -71,6 +71,10 @@ tested one at a time: combinations can still fail (the presets' own tests build 
 - The eight parameters that set the neck's and the body's size were scanned again after
   the body's end and the dovetail started to follow the neck's width. Only
   `bridge_course_pitch` changed: ×2.0 used to split Bowl-Top in two at the neck.
+- They were scanned once more on 2027-01-02, after `bowl_behind_neck` was added.
+  `body_length` above ×1.3 and `bridge_course_pitch` above ×1.5 are now refused, because
+  too little of the bowl would be left behind the neck's dovetail. `body_width` ×0.7 is
+  refused for the same reason, before its rose inlay can fail.
 
 ## Table
 
@@ -79,11 +83,11 @@ every step passed.
 
 | parameter | reference | lowest OK | first fail below | highest OK | first fail above |
 |---|---|---|---|---|---|
-| `body_length` | 433.11 | 389.799 | 346.488: overlap BottomBrace3 BowlBottom 2.997; solids SoundboardBottom 2 | 649.665 | 866.22: solids SoundboardBottom 2 |
+| `body_length` | 433.11 | 389.799 | 346.488: overlap BottomBrace3 BowlBottom 2.997; solids SoundboardBottom 2 | 563.043 | 649.665: rejected: the bowl would be about 2.7 thick behind the neck's dovetail |
 | `string_length` | 596.32 | 357.792 | 298.16: solids SoundboardBottom 2 | 655.952 | 715.584: solids SoundboardBottom 2 |
 | `frets_to_body` | 7.71924 | 5.40346 | 4.63154: solids SoundboardBottom 2 | 15.4385 (end of ladder) | — |
 | `nut_course_pitch` | 9.12 | 8.208 | 7.296: rejected: the neck is 53.53 wide at the pegbox, too thin for the dowels | 18.24 (end of ladder) | — |
-| `bridge_course_pitch` | 14.1667 | 7.08335 (end of ladder) | — | 28.3334 (end of ladder) | — |
+| `bridge_course_pitch` | 14.1667 | 7.08335 (end of ladder) | — | 21.25 | 28.3334: rejected: the bowl would be about 2.6 thick behind the neck's dovetail |
 | `neck_margin_heel` | 11.3352 | 5.66762 (end of ladder) | — | 22.6705 (end of ladder) | — |
 | `neck_margin_end` | 8.5954 | 6.01678 | 5.15724: rejected: slot 0 (y=27.88) has its outer wall at 28.38, within 0.5 of  | 17.1908 (end of ladder) | — |
 | `pegbox_depth` | 20 | 10 (end of ladder) | — | 40 (end of ladder) | — |
@@ -94,7 +98,7 @@ every step passed.
 | `peg_hole_pitch` | 11.655 | 5.8275 (end of ladder) | — | 23.31 (end of ladder) | — |
 | `nut_pair_gap` | 2.3 | 1.15 (end of ladder) | — | 4.6 (end of ladder) | — |
 | `nut_string_offset` | 0.52 | -1.48 | -4.48: rejected: slot 11 (y=-29.54) has its outer wall at 30.04, within 0.5 o | 0.52 | 2.52: rejected: slot 0 (y=29.88) has its outer wall at 30.38, within 0.5 of  |
-| `body_width` | 291.6 | 233.28 | 204.12: rejected: recompute failed: Inlay | 437.4 | 583.2: overlap BottomBrace4 BowlBottom 76.631; overlap BowlBottom BowlTop 530 |
+| `body_width` | 291.6 | 233.28 | 204.12: rejected: the bowl would be about 2.7 thick behind the neck's dovetail | 437.4 | 583.2: overlap BottomBrace4 BowlBottom 76.631; overlap BowlBottom BowlTop 530 |
 | `soundboard_split_x_ratio` | 0.461776 | 0.438688 | 0.415599: solids BowlBottom 0 | 0.484865 | 0.507954: rejected: rose x 217.6 → 302.4 is off the top half (220.0 → 433.1) |
 | `bridge_pair_gap` | 5 | 2.5 (end of ladder) | — | 10 (end of ladder) | — |
 | `bridge_string_offset` | -2.878 | -22.878 (end of ladder) | — | 17.122 (end of ladder) | — |

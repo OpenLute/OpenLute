@@ -6,6 +6,8 @@ FreeCAD GUI updates the model the same way the build script does.
 """
 import math
 
+from .outline import OUTLINE_END_POLES, OUTLINE_POLES, bspline_point
+
 # (alias, value, kind, note). kind: "param" (user-editable), "build" (editable only
 # when building), "const" (fixed design value), "derived" (spreadsheet formula over
 # other aliases).
@@ -551,6 +553,39 @@ def dowel_holes(p):
                          "check nut_course_pitch and neck_margin_end"
                          % (p["neck_width_end"], floor, DOWEL_MIN_FLOOR))
     return [(-p["dowel_y"], p["dowel_z"]), (p["dowel_y"], p["dowel_z"])]
+
+
+# A lute whose bowl would be thinner than this behind the neck's dovetail (mm) is
+# refused. OL-R1 has 7.7 there and the bowl's plain wall, measured the same way, 3.6.
+BOWL_MIN_BEHIND_NECK = 4.0
+
+
+def bowl_behind_neck(p):
+    """About how thick the bowl is behind the neck's dovetail, in mm, its thinnest place
+    near the neck; raises ValueError if that is too thin. A wide neck in a narrow or a
+    long body gets there although `body_end_widen` keeps the body's end around it.
+
+    The outline's half width 17.25 behind the body's end, less what the neck takes up
+    (1.175 x its half width at the heel). Fitted to builds (docs/bowl-spec.md)."""
+    half, at = p["soundboard_half"], 1 - 17.25 / p["soundboard_end_x"]
+    widen = p["body_end_widen"] / half
+    poles = [(x, y + widen if i in OUTLINE_END_POLES else y)
+             for i, (x, y) in enumerate(OUTLINE_POLES)]
+    low, high = 0.5, 1.0
+    for _ in range(30):     # x rises with u, so bisect for the u at this x
+        u = (low + high) / 2
+        if bspline_point(u, poles)[0] < at:
+            low = u
+        else:
+            high = u
+    thickness = bspline_point(low, poles)[1] * half - 1.175 * p["neck_half_heel"]
+    if thickness < BOWL_MIN_BEHIND_NECK:
+        raise ValueError("the bowl would be about %.1f thick behind the neck's dovetail, "
+                         "less than %.1f: the neck, %.1f wide at the body, is too wide "
+                         "for this body; check body_width, body_length and "
+                         "bridge_course_pitch"
+                         % (thickness, BOWL_MIN_BEHIND_NECK, p["neck_width_heel"]))
+    return thickness
 
 
 def peg_holes(p):
